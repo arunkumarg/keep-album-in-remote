@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nRestructure documentation for better organization and GitHub integration\n\nMajor documentation restructure to improve user experience and maintainability:\n\n## New Documentation Structure\n- README.md: Streamlined quick-start guide with essential info only\n- FEATURES.md: Comprehensive feature documentation with device-specific details\n- docs/INSTALLATION.md: Complete installation guide for all scenarios\n- docs/TROUBLESHOOTING.md: Common issues and solutions\n- CONTRIBUTING.md: Updated contribution guidelines for device support\n\n## Enhanced Device Support Documentation\n- iPhone patterns by generation \\(iPhone 4 → iPhone 15+\\)\n- Android patterns by manufacturer \\(Samsung, OnePlus, Motorola, Google Pixel\\)\n- Clear examples of file naming conventions across device generations\n- Emphasis on monthly organization by EXIF capture date vs filename patterns\n\n## GitHub Issue Templates\n- Bug report template with device-specific fields\n- Feature request template with priority levels\n- Device support template for new phone/camera patterns\n- Configuration for streamlined issue reporting\n\n## Key Improvements\n- Quick README for immediate user needs\n- Detailed technical docs moved to separate files\n- Structured GitHub issue reporting\n- Better device pattern documentation\n- Focus on genuine camera detection vs downloaded files\n\nThis restructure makes the project more maintainable and user-friendly while\nproviding clear paths for bug reports, feature requests, and contributions.\n\nCo-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(bash -n backup-drive-organizer)",
+      "Bash(timeout 5 ./backup-drive-organizer)",
+      "Bash(chmod +x backup-drive-organizer)",
+      "Bash(chmod +x .claude/skills/backup-validator.py)",
+      "Bash(chmod +x .claude/skills/backup-enhancement-skill.sh)",
+      "Bash(./.claude/skills/backup-enhancement-skill.sh validate)",
+      "Bash(chmod +x .claude/skills/backup-automator.py)",
+      "Bash(chmod +x .claude/skills/backup-automator-skill.sh)",
+      "Bash(./.claude/skills/backup-automator-skill.sh status)",
+      "Bash(./.claude/skills/backup-automator-skill.sh full-release \"Added S3 bucket sync support\" \"Enhanced menu with cloud sync option\" \"Support for both AWS CLI and s3cmd tools\")",
+      "Bash(./.claude/skills/backup-automator-skill.sh increment-version patch)",
+      "Bash(./.claude/skills/backup-automator-skill.sh update-docs)",
+      "Bash(./.claude/skills/backup-automator-skill.sh create-installers)"
+    ]
+  }
+}

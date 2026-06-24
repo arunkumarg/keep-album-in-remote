@@ -1,112 +1,92 @@
-# Backup Drive Organizer
+# Backup Drive Organizer v1.0.1
 
-A smart organization tool for external backup drives, specifically designed to handle the chaos of iPhone and Android photo/video backups. Perfect for organizing those 2TB backup drives where you've been dumping files for years without proper structure.
+Smart organization tool for external backup drives, specifically designed for iPhone/Android backup management.
 
-## 🎯 Quick Overview
+## Features
 
-Transform your chaotic backup drives filled with:
-- iPhone photos from different models (iPhone 4 → iPhone 15+) with varying naming patterns
-- Android photos from Samsung, OnePlus, Motorola, Google Pixel devices
-- WhatsApp images and videos scattered everywhere
-- Downloaded pictures mixed with genuine camera captures
+- Organize iPhone/Android photos and videos by date
+- Sync S3 to local
+- Progress tracking for large file operations
+- Sync external to local
+- Smart file type detection and categorization
+- Organize media files
+- Duplicate detection and handling
+- Copy files between drives
+- Separate camera captures from downloaded/WhatsApp files
+- System information
+- Handle 2TB+ external drives efficiently
+- Remove duplicate files
 
-Into beautifully organized **Year/Month** folders with genuine camera captures separated from downloads.
-
-## 📦 Quick Install & Run
+## Installation
 
 ```bash
-# Download and install
-curl -O https://raw.githubusercontent.com/yourrepo/backup-drive-organizer/main/install.sh
-chmod +x install.sh && ./install.sh
+# Download and make executable
+curl -O https://raw.githubusercontent.com/username/backup-drive-organizer/main/backup-drive-organizer
+chmod +x backup-drive-organizer
 
-# Connect your external drive and run
-backup-drive-organizer
+# Or use the installer
+./install.sh
 ```
 
-## ✨ What It Does
+## Usage
 
-- **🔍 Smart Detection**: Identifies genuine camera photos vs downloads across iPhone generations and Android manufacturers
-- **📅 Monthly Organization**: Uses EXIF data to organize by actual capture date (not filename patterns)
-- **📱 Multi-Device Support**: iPhone 4 through latest, Samsung Galaxy, OnePlus, Motorola, Google Pixel
-- **🛡️ Safe Operations**: Copy-based with progress tracking and duplicate detection
-- **💾 External Drive Optimized**: Auto-fixes read-only drives, handles 2TB+ collections
-
-## 📂 Before → After
-
-**Before**: Chaotic mix of files from different devices
-```
-/Volumes/MyBackup/
-├── IMG_0001.jpg              # iPhone 4 photo
-├── IMG_E1234.jpg             # iPhone 8+ photo
-├── 20240101_123456.jpg       # Samsung Galaxy
-├── PXL_20240101_123456789.jpg # Google Pixel
-├── WhatsApp Image.jpg        # Downloaded
-├── Screenshot_2024.png       # Not camera
-└── ... thousands more files
+```bash
+./backup-drive-organizer
 ```
 
-**After**: Organized by actual capture date
-```
-/Volumes/MyBackup/Organized/
-├── Camera-Captures/
-│   ├── Photos/2024/01-January/
-│   │   ├── IMG_0001.jpg       # iPhone 4 (by EXIF date)
-│   │   ├── IMG_E1234.jpg      # iPhone 8+ (by EXIF date)
-│   │   ├── 20240101_123456.jpg # Samsung (by EXIF date)
-│   │   └── PXL_*.jpg          # Pixel (by EXIF date)
-│   └── Videos/2024/01-January/...
-├── Downloaded-Files/
-│   └── Photos/2024/01-January/
-│       ├── WhatsApp Image.jpg
-│       └── Screenshot_2024.png
-└── Documents/...
-```
+The tool provides an interactive menu with the following options:
 
-## 🚀 Core Features
+1. Organize iPhone/Android photos and videos by date
+2. Sync S3 to local
+3. Progress tracking for large file operations
+4. Sync external to local
+5. Smart file type detection and categorization
+6. Organize media files
+7. Duplicate detection and handling
+8. Copy files between drives
+9. Separate camera captures from downloaded/WhatsApp files
+10. System information
+11. Handle 2TB+ external drives efficiently
+12. Remove duplicate files
 
-1. **📸 Organize Media Files** - The main feature: intelligent photo/video organization
-2. **📋 Copy Files Between Drives** - Backup operations with progress tracking
-3. **🗑️ Remove Duplicates** - Free up space safely
-4. **ℹ️ System Information** - Monitor drives and tool availability
+## Requirements
 
-## 📖 Documentation
+- macOS system
+- rsync (usually pre-installed)
+- exiftool (optional, for better date detection): `brew install exiftool`
 
-- **[📋 Detailed Features](FEATURES.md)** - Complete feature documentation
-- **[🔧 Installation Guide](docs/INSTALLATION.md)** - Platform-specific setup instructions
-- **[🆘 Troubleshooting](docs/TROUBLESHOOTING.md)** - Common issues and solutions
-- **[🤝 Contributing](CONTRIBUTING.md)** - Development setup and guidelines
+## File Organization Patterns
 
-## 📱 Device Support
+### iPhone Camera Files
+- IMG_1234.jpg, MOV_5678.mp4
+- PANO_9012.jpg, BURST*.*
+- Live*.*, Portrait*.*
 
-### iPhone (by Generation)
-- **iPhone 4/4S**: `IMG_0001.jpg`, `MOV_0001.mp4`
-- **iPhone 6/7**: `IMG_1234.jpg`, `PANO_5678.jpg`, Portrait Mode
-- **iPhone 8+**: `IMG_E1234.jpg`, HEIC, Live Photos
+### Android Camera Files
+- IMG_20240101_123456.jpg
+- VID_20240101_123456.mp4
+- MVIMG_*.*, Screenshot_*.*
 
-### Android (by Manufacturer)
-- **Samsung**: `20240101_123456.jpg`, Pro Mode photos
-- **OnePlus**: `IMG_20240101_123456.jpg`, Motion Photos
-- **Motorola**: `IMAG0001.jpg` (sequential)
-- **Google Pixel**: `PXL_20240101_123456789.jpg`, Night Sight
+### Downloaded/WhatsApp Files
+- WhatsApp Image/Video patterns
+- Random filenames from downloads
+- Files with irregular naming patterns
 
-## 💻 Requirements
+## Version History
 
-- **macOS 10.12+** (Apple Silicon & Intel supported)
-- **External drive** (USB, Thunderbolt)
-- **Optional**: `exiftool` for accurate date extraction (`brew install exiftool`)
+See [CHANGELOG.md](CHANGELOG.md) for detailed version history.
 
-## 🆘 Need Help?
+## Contributing
 
-- **🐛 Found a bug?** → [Report an Issue](https://github.com/yourrepo/backup-drive-organizer/issues/new/choose)
-- **💡 Feature request?** → [Suggest a Feature](https://github.com/yourrepo/backup-drive-organizer/issues/new/choose)
-- **❓ Questions?** → [Discussions](https://github.com/yourrepo/backup-drive-organizer/discussions)
+1. Fork the repository
+2. Create a feature branch
+3. Make changes following the enhancement sequence guide
+4. Run validation: `./.claude/skills/backup-enhancement-skill.sh validate`
+5. Submit a pull request
 
-## 📄 License
+## License
 
-MIT License - Free for personal and commercial use.
+MIT License - see LICENSE file for details.
 
 ---
-
-**Perfect for**: Photography enthusiasts • iPhone/Android users • Content creators • Families with shared backup drives
-
-**⚡ Transform your chaotic backup drives into beautifully organized archives in minutes!**
+*Generated automatically by backup-automator v1.0.1 on 2026-06-24*

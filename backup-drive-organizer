@@ -21,7 +21,7 @@
 # License: MIT
 # ============================================================================
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 SCRIPT_NAME="Backup Drive Organizer"
 
 # Color codes for better UI
@@ -47,6 +47,10 @@ EMOJI_CAMERA="📱"
 EMOJI_DOWNLOAD="⬇️"
 EMOJI_ORGANIZE="🗂️"
 EMOJI_DRIVE="💾"
+EMOJI_SYNC="🔄"
+EMOJI_COPY="📂"
+EMOJI_TRASH="🗑️"
+EMOJI_CLOUD="☁️"
 
 # File type patterns
 PHOTO_EXTENSIONS="jpg jpeg png heic heif tiff tif webp dng raw cr2 nef arw"
@@ -585,16 +589,516 @@ remove_duplicates() {
     print_success "Deleted $deleted duplicate files"
 }
 
+# Sync data from external mounted volume to local storage
+sync_external_to_local() {
+    print_section "📥 Sync External Drive to Local Storage"
+
+    # Select external drive
+    if ! select_external_drive; then
+        return 1
+    fi
+
+    echo
+    print_info "Selected source drive: $(basename "$SELECTED_DRIVE")"
+
+    # Show drive contents preview
+    echo -e "${CYAN}📂 Drive contents preview:${NC}"
+    find "$SELECTED_DRIVE" -mindepth 1 -maxdepth 2 -type d 2>/dev/null | head -10 | while read -r dir; do
+        local size=$(du -sh "$dir" 2>/dev/null | awk '{print $1}')
+        echo -e "  ${BLUE}$(basename "$dir")${NC} (${size})"
+    done
+    echo
+
+    # Get source directory
+    echo -n "Enter source directory on external drive (default: entire drive): "
+    read -r source_sub
+
+    local source_path=""
+    if [[ -z "$source_sub" ]]; then
+        source_path="$SELECTED_DRIVE"
+    else
+        source_path="$SELECTED_DRIVE/$source_sub"
+        if [[ ! -d "$source_path" ]]; then
+            print_error "Source directory does not exist: $source_path"
+            return 1
+        fi
+    fi
+
+    # Get local destination directory
+    echo -n "Enter local destination directory: "
+    read -r dest_path
+
+    if [[ -z "$dest_path" ]]; then
+        print_error "Destination path cannot be empty"
+        return 1
+    fi
+
+    # Create destination if it doesn't exist
+    if [[ ! -d "$dest_path" ]]; then
+        echo -n "Destination directory doesn't exist. Create it? (y/N): "
+        read -r create_dest
+        if [[ "$create_dest" =~ ^[Yy]$ ]]; then
+            mkdir -p "$dest_path" || {
+                print_error "Failed to create destination directory"
+                return 1
+            }
+            print_success "Created destination directory: $dest_path"
+        else
+            print_info "Sync cancelled"
+            return 0
+        fi
+    fi
+
+    # Sync options
+    echo
+    echo -e "${CYAN}🔧 Sync Options:${NC}"
+    echo "1. Copy only (preserve originals)"
+    echo "2. Mirror sync (delete files not in source)"
+    echo "3. Update only (skip existing files)"
+    echo "4. Checksum sync (verify file integrity)"
+    echo
+    echo -n "Select sync mode (1-4, default: 1): "
+    read -r sync_mode
+    [[ -z "$sync_mode" ]] && sync_mode=1
+
+    local rsync_options=""
+    local sync_description=""
+    case $sync_mode in
+        1)
+            rsync_options="-avh --progress"
+            sync_description="Copy mode - preserve all originals"
+            ;;
+        2)
+            rsync_options="-avh --progress --delete"
+            sync_description="Mirror mode - destination will match source exactly"
+            print_warning "This will DELETE files in destination that don't exist in source!"
+            ;;
+        3)
+            rsync_options="-avh --progress --update"
+            sync_description="Update mode - skip files that are newer in destination"
+            ;;
+        4)
+            rsync_options="-avh --progress --checksum"
+            sync_description="Checksum mode - verify file integrity (slower but safer)"
+            ;;
+        *)
+            rsync_options="-avh --progress"
+            sync_description="Copy mode - preserve all originals"
+            ;;
+    esac
+
+    # Check available space
+    echo
+    print_info "Checking disk space..."
+    local source_size=$(du -sk "$source_path" 2>/dev/null | awk '{print $1}')
+    local dest_available=$(df "$dest_path" | tail -1 | awk '{print $4}')
+
+    if [[ $source_size -gt $dest_available ]]; then
+        print_warning "Insufficient space on local destination"
+        print_info "Source size: $(numfmt --to=iec $((source_size * 1024)))"
+        print_info "Available space: $(numfmt --to=iec $((dest_available * 1024)))"
+        echo -n "Continue anyway? This may fail partway through. (y/N): "
+        read -r confirm
+        if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+            return 0
+        fi
+    else
+        print_success "Sufficient space available"
+        print_info "Source size: $(numfmt --to=iec $((source_size * 1024)))"
+        print_info "Available space: $(numfmt --to=iec $((dest_available * 1024)))"
+    fi
+
+    # Final confirmation
+    echo
+    print_info "📋 Sync Summary:"
+    echo -e "  ${BLUE}Source:${NC} $source_path"
+    echo -e "  ${BLUE}Destination:${NC} $dest_path"
+    echo -e "  ${BLUE}Mode:${NC} $sync_description"
+    echo -e "  ${BLUE}Options:${NC} $rsync_options"
+    echo
+
+    if [[ $sync_mode -eq 2 ]]; then
+        print_warning "⚠️  MIRROR MODE WILL DELETE FILES IN DESTINATION!"
+        echo -n "Type 'DELETE' to confirm destructive sync: "
+        read -r delete_confirm
+        if [[ "$delete_confirm" != "DELETE" ]]; then
+            print_info "Sync cancelled for safety"
+            return 0
+        fi
+    else
+        echo -n "Start sync operation? (y/N): "
+        read -r confirm
+        if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+            print_info "Sync operation cancelled"
+            return 0
+        fi
+    fi
+
+    # Execute rsync with enhanced progress
+    echo
+    print_info "🚀 Starting sync operation..."
+    print_info "Press Ctrl+C to abort (may leave partial files)"
+    echo
+
+    # Add excludes for common system files
+    local exclude_options="--exclude='.DS_Store' --exclude='.Spotlight-V100' --exclude='.Trashes' --exclude='.fseventsd'"
+
+    # Use rsync with progress and statistics
+    local start_time=$(date +%s)
+
+    if rsync $rsync_options $exclude_options --stats "$source_path/" "$dest_path/"; then
+        local end_time=$(date +%s)
+        local duration=$((end_time - start_time))
+        local hours=$((duration / 3600))
+        local minutes=$(((duration % 3600) / 60))
+        local seconds=$((duration % 60))
+
+        echo
+        print_success "✅ Sync completed successfully!"
+        echo -e "${CYAN}📊 Operation Summary:${NC}"
+        printf "  ${BLUE}Duration:${NC} %02d:%02d:%02d\n" $hours $minutes $seconds
+        echo -e "  ${BLUE}Source:${NC} $source_path"
+        echo -e "  ${BLUE}Destination:${NC} $dest_path"
+
+        # Show final destination size
+        local final_size=$(du -sh "$dest_path" 2>/dev/null | awk '{print $1}')
+        echo -e "  ${BLUE}Final size:${NC} $final_size"
+
+    else
+        local exit_code=$?
+        echo
+        print_error "❌ Sync operation encountered errors (exit code: $exit_code)"
+
+        case $exit_code in
+            1) print_info "Some files may have been skipped due to permissions or errors" ;;
+            2) print_info "Protocol incompatibility or command-line parsing error" ;;
+            11) print_info "Error in file I/O" ;;
+            12) print_info "Error in rsync protocol data stream" ;;
+            20) print_info "Interrupted by signal" ;;
+            23) print_info "Partial transfer due to error" ;;
+            *) print_info "See rsync manual for error code details" ;;
+        esac
+
+        echo -n "View partial results in destination? (y/N): "
+        read -r view_results
+        if [[ "$view_results" =~ ^[Yy]$ ]]; then
+            print_info "Partial sync results in: $dest_path"
+            if command -v open &> /dev/null; then
+                open "$dest_path"
+            fi
+        fi
+
+        return 1
+    fi
+}
+
+# Sync data from S3 bucket to local storage
+sync_s3_to_local() {
+    print_section "$EMOJI_CLOUD Sync S3 Bucket to Local Storage"
+
+    # Check for AWS CLI
+    if ! command -v aws &> /dev/null; then
+        print_error "AWS CLI is not installed"
+        echo
+        print_info "Install AWS CLI:"
+        echo "  macOS: brew install awscli"
+        echo "  Other: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
+        echo
+        echo -n "Continue without AWS CLI? (will use s3cmd if available) (y/N): "
+        read -r continue_without_aws
+        if [[ ! "$continue_without_aws" =~ ^[Yy]$ ]]; then
+            return 1
+        fi
+
+        # Check for s3cmd as alternative
+        if ! command -v s3cmd &> /dev/null; then
+            print_error "Neither aws nor s3cmd is available"
+            print_info "Install one of them to continue"
+            return 1
+        else
+            print_info "Using s3cmd as alternative to AWS CLI"
+            USE_S3CMD=true
+        fi
+    else
+        USE_S3CMD=false
+    fi
+
+    echo
+    print_info "📋 S3 Sync Configuration"
+
+    # Get S3 bucket information
+    echo -n "Enter S3 bucket name: "
+    read -r s3_bucket
+
+    if [[ -z "$s3_bucket" ]]; then
+        print_error "S3 bucket name cannot be empty"
+        return 1
+    fi
+
+    echo -n "Enter S3 path prefix (optional, press Enter for root): "
+    read -r s3_prefix
+
+    # Construct S3 URL
+    local s3_url="s3://$s3_bucket"
+    if [[ -n "$s3_prefix" ]]; then
+        # Remove leading/trailing slashes and add single trailing slash
+        s3_prefix=$(echo "$s3_prefix" | sed 's|^/||; s|/$||')
+        s3_url="$s3_url/$s3_prefix"
+    fi
+
+    # Get local destination
+    echo -n "Enter local destination directory: "
+    read -r local_dest
+
+    if [[ -z "$local_dest" ]]; then
+        print_error "Local destination cannot be empty"
+        return 1
+    fi
+
+    # Create destination if it doesn't exist
+    if [[ ! -d "$local_dest" ]]; then
+        echo -n "Destination directory doesn't exist. Create it? (y/N): "
+        read -r create_dest
+        if [[ "$create_dest" =~ ^[Yy]$ ]]; then
+            mkdir -p "$local_dest" || {
+                print_error "Failed to create destination directory"
+                return 1
+            }
+            print_success "Created destination directory: $local_dest"
+        else
+            print_info "Sync cancelled"
+            return 0
+        fi
+    fi
+
+    # Test S3 access
+    echo
+    print_info "🔍 Testing S3 access..."
+
+    if [[ "$USE_S3CMD" == "true" ]]; then
+        if ! s3cmd ls "$s3_url/" &> /dev/null; then
+            print_error "Cannot access S3 bucket. Check your s3cmd configuration."
+            print_info "Run: s3cmd --configure"
+            return 1
+        fi
+    else
+        if ! aws s3 ls "$s3_url/" &> /dev/null; then
+            print_error "Cannot access S3 bucket. Check your AWS credentials and permissions."
+            print_info "Run: aws configure"
+            return 1
+        fi
+    fi
+
+    print_success "S3 access verified"
+
+    # Show S3 contents preview
+    echo
+    echo -e "${CYAN}📂 S3 bucket contents preview:${NC}"
+
+    if [[ "$USE_S3CMD" == "true" ]]; then
+        s3cmd ls "$s3_url/" | head -10 | while read -r line; do
+            # Parse s3cmd output format
+            local size=$(echo "$line" | awk '{print $3}')
+            local name=$(echo "$line" | awk '{print $4}' | sed "s|$s3_url/||")
+            if [[ -n "$name" ]]; then
+                echo -e "  ${BLUE}$name${NC} ($size)"
+            fi
+        done
+    else
+        aws s3 ls "$s3_url/" --human-readable | head -10 | while read -r line; do
+            # Parse aws s3 ls output
+            if [[ "$line" =~ ^[0-9] ]]; then
+                local size=$(echo "$line" | awk '{print $3, $4}')
+                local name=$(echo "$line" | awk '{for(i=5; i<=NF; i++) printf $i" "; print ""}' | sed 's/ $//')
+                echo -e "  ${BLUE}$name${NC} (${size})"
+            fi
+        done
+    fi
+    echo
+
+    # Sync options
+    echo -e "${CYAN}🔧 Sync Options:${NC}"
+    echo "1. Download only (preserve S3 originals)"
+    echo "2. Sync with delete (local will match S3 exactly)"
+    echo "3. Update only (skip existing files)"
+    echo "4. Dry run (show what would be synced)"
+    echo
+    echo -n "Select sync mode (1-4, default: 1): "
+    read -r sync_mode
+    [[ -z "$sync_mode" ]] && sync_mode=1
+
+    local sync_options=""
+    local sync_description=""
+    case $sync_mode in
+        1)
+            sync_options="--progress"
+            sync_description="Download mode - preserve S3 originals"
+            ;;
+        2)
+            sync_options="--progress --delete"
+            sync_description="Mirror mode - local will match S3 exactly"
+            print_warning "This will DELETE local files that don't exist in S3!"
+            ;;
+        3)
+            sync_options="--progress --skip-existing"
+            sync_description="Update mode - skip existing files"
+            ;;
+        4)
+            sync_options="--dry-run --progress"
+            sync_description="Dry run mode - show what would be transferred"
+            ;;
+        *)
+            sync_options="--progress"
+            sync_description="Download mode - preserve S3 originals"
+            ;;
+    esac
+
+    # Check available space (estimate)
+    echo
+    print_info "💾 Checking local space..."
+    local dest_available=$(df "$local_dest" | tail -1 | awk '{print $4}')
+    local available_gb=$((dest_available / 1024 / 1024))
+
+    if [[ $available_gb -lt 1 ]]; then
+        print_warning "Less than 1GB available space. Large S3 buckets may not fit."
+    else
+        print_success "Available space: ${available_gb}GB"
+    fi
+
+    # Final confirmation
+    echo
+    print_info "📋 S3 Sync Summary:"
+    echo -e "  ${BLUE}S3 Source:${NC} $s3_url"
+    echo -e "  ${BLUE}Local Destination:${NC} $local_dest"
+    echo -e "  ${BLUE}Mode:${NC} $sync_description"
+    echo -e "  ${BLUE}Tool:${NC} $(if [[ "$USE_S3CMD" == "true" ]]; then echo "s3cmd"; else echo "AWS CLI"; fi)"
+    echo
+
+    if [[ $sync_mode -eq 2 ]]; then
+        print_warning "⚠️  MIRROR MODE WILL DELETE LOCAL FILES!"
+        echo -n "Type 'DELETE' to confirm destructive sync: "
+        read -r delete_confirm
+        if [[ "$delete_confirm" != "DELETE" ]]; then
+            print_info "Sync cancelled for safety"
+            return 0
+        fi
+    elif [[ $sync_mode -eq 4 ]]; then
+        echo -n "Run dry run to preview changes? (y/N): "
+        read -r confirm
+    else
+        echo -n "Start S3 sync operation? (y/N): "
+        read -r confirm
+    fi
+
+    if [[ ! "$confirm" =~ ^[Yy]$ ]] && [[ $sync_mode -ne 2 ]]; then
+        print_info "S3 sync cancelled"
+        return 0
+    fi
+
+    # Execute S3 sync
+    echo
+    print_info "☁️  Starting S3 sync operation..."
+    print_info "Press Ctrl+C to abort (may leave partial files)"
+    echo
+
+    local start_time=$(date +%s)
+    local success=false
+
+    if [[ "$USE_S3CMD" == "true" ]]; then
+        # Use s3cmd
+        local s3cmd_options="--preserve --human-readable-sizes"
+        if [[ $sync_mode -eq 2 ]]; then
+            s3cmd_options="$s3cmd_options --delete-removed"
+        elif [[ $sync_mode -eq 3 ]]; then
+            s3cmd_options="$s3cmd_options --skip-existing"
+        elif [[ $sync_mode -eq 4 ]]; then
+            s3cmd_options="$s3cmd_options --dry-run"
+        fi
+
+        if s3cmd sync $s3cmd_options "$s3_url/" "$local_dest/"; then
+            success=true
+        fi
+    else
+        # Use AWS CLI
+        local aws_options=""
+        if [[ $sync_mode -eq 2 ]]; then
+            aws_options="--delete"
+        elif [[ $sync_mode -eq 4 ]]; then
+            aws_options="--dryrun"
+        fi
+
+        # AWS CLI doesn't have built-in skip-existing, so we use different approach
+        if [[ $sync_mode -eq 3 ]]; then
+            # For update mode, we can use size-only comparison
+            if aws s3 sync "$s3_url/" "$local_dest/" --size-only; then
+                success=true
+            fi
+        else
+            if aws s3 sync "$s3_url/" "$local_dest/" $aws_options; then
+                success=true
+            fi
+        fi
+    fi
+
+    local end_time=$(date +%s)
+    local duration=$((end_time - start_time))
+    local hours=$((duration / 3600))
+    local minutes=$(((duration % 3600) / 60))
+    local seconds=$((duration % 60))
+
+    echo
+
+    if [[ "$success" == "true" ]]; then
+        if [[ $sync_mode -eq 4 ]]; then
+            print_success "✅ Dry run completed successfully!"
+            echo -e "${CYAN}📊 Preview Summary:${NC}"
+            echo -e "  ${BLUE}This was a dry run - no files were actually transferred${NC}"
+        else
+            print_success "✅ S3 sync completed successfully!"
+            echo -e "${CYAN}📊 Operation Summary:${NC}"
+        fi
+
+        printf "  ${BLUE}Duration:${NC} %02d:%02d:%02d\n" $hours $minutes $seconds
+        echo -e "  ${BLUE}S3 Source:${NC} $s3_url"
+        echo -e "  ${BLUE}Local Destination:${NC} $local_dest"
+
+        if [[ $sync_mode -ne 4 ]]; then
+            # Show final destination size
+            local final_size=$(du -sh "$local_dest" 2>/dev/null | awk '{print $1}')
+            echo -e "  ${BLUE}Final local size:${NC} $final_size"
+        fi
+
+        return 0
+    else
+        print_error "❌ S3 sync operation encountered errors"
+
+        if [[ "$USE_S3CMD" == "true" ]]; then
+            print_info "Check s3cmd configuration: s3cmd --configure"
+        else
+            print_info "Check AWS CLI configuration: aws configure"
+        fi
+
+        print_info "Common issues:"
+        echo "  - Incorrect AWS credentials"
+        echo "  - Insufficient S3 permissions"
+        echo "  - Network connectivity problems"
+        echo "  - Bucket name or path errors"
+
+        return 1
+    fi
+}
+
 # Copy files between drives with progress
 copy_files_with_progress() {
     print_section "$EMOJI_COPY Copy Files Between Drives"
 
     echo "Select copy direction:"
     echo "1. Local to External Drive"
-    echo "2. External Drive to Local"
+    echo "2. External Drive to Local (Basic)"
     echo "3. External Drive to External Drive"
+    echo "4. Sync External to Local (Enhanced)"
     echo
-    echo -n "Enter choice (1-3): "
+    echo -n "Enter choice (1-4): "
     read -r direction
 
     local source_path=""
@@ -661,6 +1165,11 @@ copy_files_with_progress() {
                 dest_path="$dest_drive/$dest_sub"
                 mkdir -p "$dest_path"
             fi
+            ;;
+        4)
+            # Call the enhanced sync function
+            sync_external_to_local
+            return $?
             ;;
         *)
             print_error "Invalid choice"
@@ -789,10 +1298,12 @@ show_main_menu() {
     echo
     echo -e "${WHITE}1.${NC} $EMOJI_ORGANIZE ${GREEN}Organize media files${NC} (Photos, Videos by date and source)"
     echo -e "${WHITE}2.${NC} $EMOJI_COPY ${GREEN}Copy files between drives${NC} (With progress tracking)"
-    echo -e "${WHITE}3.${NC} $EMOJI_TRASH ${GREEN}Remove duplicate files${NC} (Free up space)"
-    echo -e "${WHITE}4.${NC} $EMOJI_INFO ${GREEN}System information${NC} (Drives, space, tools)"
-    echo -e "${WHITE}5.${NC} ❓ ${GREEN}Help${NC} (Usage guide)"
-    echo -e "${WHITE}6.${NC} ✅ ${GREEN}Exit${NC}"
+    echo -e "${WHITE}3.${NC} $EMOJI_SYNC ${GREEN}Sync external to local${NC} (Rsync with progress bar)"
+    echo -e "${WHITE}4.${NC} $EMOJI_CLOUD ${GREEN}Sync S3 to local${NC} (AWS S3 bucket sync)"
+    echo -e "${WHITE}5.${NC} $EMOJI_TRASH ${GREEN}Remove duplicate files${NC} (Free up space)"
+    echo -e "${WHITE}6.${NC} $EMOJI_INFO ${GREEN}System information${NC} (Drives, space, tools)"
+    echo -e "${WHITE}7.${NC} ❓ ${GREEN}Help${NC} (Usage guide)"
+    echo -e "${WHITE}8.${NC} ✅ ${GREEN}Exit${NC}"
     echo
     echo -e "${BLUE}$(printf '%.0s─' {1..80})${NC}"
     echo
@@ -827,11 +1338,29 @@ show_help() {
     echo "• Progress tracking for large operations"
     echo
 
+    echo -e "${CYAN}🔄 Sync Features:${NC}"
+    echo "• Enhanced rsync with progress bars and statistics"
+    echo "• Multiple sync modes: copy, mirror, update, checksum"
+    echo "• Space checking and safety confirmations"
+    echo "• Excludes system files (.DS_Store, .Trashes, etc.)"
+    echo "• Detailed operation summaries with timing"
+    echo
+
+    echo -e "${CYAN}☁️  S3 Cloud Sync:${NC}"
+    echo "• Download from AWS S3 buckets to local storage"
+    echo "• Supports both AWS CLI and s3cmd tools"
+    echo "• Multiple sync modes: download, mirror, update, dry-run"
+    echo "• Progress tracking and error handling"
+    echo "• Automatic space checking and safety confirmations"
+    echo
+
     echo -e "${CYAN}🛠️  Recommended Setup:${NC}"
     echo "1. Install exiftool for better date detection:"
     echo "   ${BLUE}brew install exiftool${NC}"
-    echo "2. Connect your backup drive(s)"
-    echo "3. Run the organizer and select your preferred operation"
+    echo "2. For S3 sync, install AWS CLI or s3cmd:"
+    echo "   ${BLUE}brew install awscli${NC} or ${BLUE}brew install s3cmd${NC}"
+    echo "3. Connect your backup drive(s)"
+    echo "4. Run the organizer and select your preferred operation"
     echo
 
     echo -e "${CYAN}⚠️  Important Notes:${NC}"
@@ -857,7 +1386,7 @@ main() {
     while true; do
         show_main_menu
 
-        echo -n "Enter your choice (1-6): "
+        echo -n "Enter your choice (1-8): "
         read -r choice
 
         case $choice in
@@ -868,22 +1397,28 @@ main() {
                 copy_files_with_progress
                 ;;
             3)
-                remove_duplicates
+                sync_external_to_local
                 ;;
             4)
-                show_system_info
+                sync_s3_to_local
                 ;;
             5)
-                show_help
+                remove_duplicates
                 ;;
             6)
+                show_system_info
+                ;;
+            7)
+                show_help
+                ;;
+            8)
                 echo
                 print_success "Thank you for using Backup Drive Organizer!"
                 print_info "Keep your backup drives organized! 🎉"
                 exit 0
                 ;;
             *)
-                print_error "Invalid choice. Please enter 1-6."
+                print_error "Invalid choice. Please enter 1-8."
                 sleep 2
                 ;;
         esac

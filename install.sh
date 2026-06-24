@@ -1,74 +1,81 @@
 #!/bin/bash
 
-# Backup Drive Organizer Installation Script
-# This script installs the Backup Drive Organizer utility
+# Backup Drive Organizer Installer v1.0.1
+# Installs the backup drive organizer tool
+
+set -e
 
 INSTALL_DIR="/usr/local/bin"
 SCRIPT_NAME="backup-drive-organizer"
-SOURCE_SCRIPT="backup-drive-organizer"
+GITHUB_URL="https://raw.githubusercontent.com/username/backup-drive-organizer/main"
 
-echo "🚀 Backup Drive Organizer Installation"
-echo "====================================="
+echo "🚀 Installing Backup Drive Organizer v1.0.1"
 echo
 
 # Check if running on macOS
 if [[ "$(uname)" != "Darwin" ]]; then
-    echo "❌ This utility is designed for macOS systems only."
+    echo "❌ This installer is for macOS only"
     exit 1
 fi
 
-# Check if source script exists
-if [[ ! -f "$SOURCE_SCRIPT" ]]; then
-    echo "❌ Source script not found: $SOURCE_SCRIPT"
-    echo "   Please run this installer from the directory containing the backup-drive-organizer script"
-    exit 1
+# Check for sudo access if installing to /usr/local/bin
+if [[ "$INSTALL_DIR" == "/usr/local/bin" ]]; then
+    echo "🔐 Administrator access required for system installation"
+    sudo -v || {
+        echo "❌ Administrator access required"
+        exit 1
+    }
 fi
 
-# Check for sudo access
-echo "🔐 This installation requires sudo access to install to $INSTALL_DIR"
-echo -n "Continue? (y/N): "
-read -r response
-if [[ ! "$response" =~ ^[Yy]$ ]]; then
-    echo "❌ Installation cancelled"
-    exit 0
-fi
-
-# Create install directory if it doesn't exist
-if [[ ! -d "$INSTALL_DIR" ]]; then
-    echo "📁 Creating install directory..."
-    sudo mkdir -p "$INSTALL_DIR"
-fi
-
-# Copy script to install location
-echo "📋 Installing Backup Drive Organizer..."
-sudo cp "$SOURCE_SCRIPT" "$INSTALL_DIR/$SCRIPT_NAME"
-sudo chmod +x "$INSTALL_DIR/$SCRIPT_NAME"
-
-# Check if install directory is in PATH
-if [[ ":$PATH:" != *":$INSTALL_DIR:"* ]]; then
-    echo "⚠️  $INSTALL_DIR is not in your PATH"
-    echo "   Add this line to your ~/.zshrc or ~/.bash_profile:"
-    echo "   export PATH=\"$INSTALL_DIR:\$PATH\""
-    echo
-fi
-
-# Verify installation
-if [[ -x "$INSTALL_DIR/$SCRIPT_NAME" ]]; then
-    echo "✅ Installation completed successfully!"
-    echo
-    echo "🎉 You can now run the utility with:"
-    echo "   $SCRIPT_NAME"
-    echo
-    echo "📖 Or with full path:"
-    echo "   $INSTALL_DIR/$SCRIPT_NAME"
-    echo
-    echo "🛠️  For enhanced features, install optional tools:"
-    echo "   brew install exiftool    # For accurate photo date extraction"
-    echo
-    echo "💡 Perfect for organizing iPhone/Android backups on external drives!"
-    echo "   Connect your backup drive and run the tool to get started."
-    echo
+# Download the script
+echo "📥 Downloading backup-drive-organizer..."
+if command -v curl &> /dev/null; then
+    curl -fsSL "$GITHUB_URL/$SCRIPT_NAME" -o "/tmp/$SCRIPT_NAME" || {
+        echo "❌ Failed to download script"
+        exit 1
+    }
+elif command -v wget &> /dev/null; then
+    wget -q "$GITHUB_URL/$SCRIPT_NAME" -O "/tmp/$SCRIPT_NAME" || {
+        echo "❌ Failed to download script"
+        exit 1
+    }
 else
-    echo "❌ Installation failed"
+    echo "❌ Neither curl nor wget found. Please install one of them."
     exit 1
 fi
+
+# Verify download
+if [[ ! -f "/tmp/$SCRIPT_NAME" ]]; then
+    echo "❌ Download failed"
+    exit 1
+fi
+
+# Install the script
+echo "📦 Installing to $INSTALL_DIR..."
+if [[ "$INSTALL_DIR" == "/usr/local/bin" ]]; then
+    sudo cp "/tmp/$SCRIPT_NAME" "$INSTALL_DIR/$SCRIPT_NAME"
+    sudo chmod +x "$INSTALL_DIR/$SCRIPT_NAME"
+else
+    cp "/tmp/$SCRIPT_NAME" "$INSTALL_DIR/$SCRIPT_NAME"
+    chmod +x "$INSTALL_DIR/$SCRIPT_NAME"
+fi
+
+# Clean up
+rm "/tmp/$SCRIPT_NAME"
+
+# Check installation
+if command -v backup-drive-organizer &> /dev/null; then
+    echo "✅ Installation successful!"
+    echo
+    echo "🎯 Usage:"
+    echo "   backup-drive-organizer"
+    echo
+    echo "💡 Recommended: Install exiftool for better date detection"
+    echo "   brew install exiftool"
+else
+    echo "⚠️  Installation completed but command not found in PATH"
+    echo "   Try running: $INSTALL_DIR/$SCRIPT_NAME"
+fi
+
+echo
+echo "🎉 Ready to organize your backup drives!"

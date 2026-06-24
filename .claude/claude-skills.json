@@ -1,0 +1,219 @@
+{
+  "skills": {
+    "backup-validator": {
+      "name": "Backup Enhancement Validator",
+      "version": "1.0.0",
+      "description": "Validates that backup drive organizer enhancements follow proper sequence and standards",
+      "script": ".claude/skills/backup-enhancement-skill.sh",
+      "commands": {
+        "validate": {
+          "description": "Run comprehensive validation of the script",
+          "usage": "validate [script-path]",
+          "examples": ["validate", "validate backup-drive-organizer"]
+        },
+        "guide": {
+          "description": "Show enhancement sequence guide",
+          "usage": "guide [step-name]",
+          "examples": ["guide", "guide menu-integration", "guide function-development"]
+        },
+        "check-sequence": {
+          "description": "Check specific enhancement step",
+          "usage": "check-sequence [step]",
+          "examples": ["check-sequence syntax", "check-sequence permissions"]
+        },
+        "quick-fix": {
+          "description": "Apply quick fixes for common issues",
+          "usage": "quick-fix",
+          "examples": ["quick-fix"]
+        }
+      },
+      "validation_sequence": [
+        "pre_validation",
+        "emoji_definitions",
+        "function_development",
+        "menu_integration",
+        "testing_validation",
+        "documentation_update"
+      ]
+    },
+
+    "backup-automator": {
+      "name": "Backup Automator",
+      "version": "1.0.0",
+      "description": "Automates documentation updates, installer creation, and versioning",
+      "script": ".claude/skills/backup-automator-skill.sh",
+      "commands": {
+        "update-docs": {
+          "description": "Update README and function documentation",
+          "usage": "update-docs",
+          "examples": ["update-docs"]
+        },
+        "create-installers": {
+          "description": "Create install.sh and uninstall.sh scripts",
+          "usage": "create-installers",
+          "examples": ["create-installers"]
+        },
+        "increment-version": {
+          "description": "Increment version number",
+          "usage": "increment-version [type]",
+          "examples": ["increment-version", "increment-version minor", "increment-version major"]
+        },
+        "create-release": {
+          "description": "Create release package",
+          "usage": "create-release",
+          "examples": ["create-release"]
+        },
+        "full-release": {
+          "description": "Complete release cycle with documentation, versioning, and packaging",
+          "usage": "full-release [changes...]",
+          "examples": ["full-release \"Added new feature\"", "full-release \"Bug fixes\" \"Performance improvements\""]
+        },
+        "status": {
+          "description": "Show current project status",
+          "usage": "status",
+          "examples": ["status"]
+        }
+      },
+      "automation_features": [
+        "automatic_documentation_generation",
+        "version_management",
+        "installer_creation",
+        "release_packaging",
+        "changelog_management"
+      ]
+    }
+  },
+
+  "workflows": {
+    "enhancement_workflow": {
+      "description": "Complete workflow for adding new features to backup drive organizer",
+      "steps": [
+        {
+          "step": 1,
+          "action": "validate_current_state",
+          "command": "backup-validator validate",
+          "description": "Ensure current script is in valid state"
+        },
+        {
+          "step": 2,
+          "action": "develop_feature",
+          "description": "Add new functionality following standards"
+        },
+        {
+          "step": 3,
+          "action": "validate_enhancement",
+          "command": "backup-validator validate",
+          "description": "Validate new feature follows standards"
+        },
+        {
+          "step": 4,
+          "action": "update_documentation",
+          "command": "backup-automator update-docs",
+          "description": "Auto-update documentation"
+        },
+        {
+          "step": 5,
+          "action": "create_release",
+          "command": "backup-automator full-release",
+          "description": "Create versioned release with all updates"
+        }
+      ]
+    },
+
+    "maintenance_workflow": {
+      "description": "Regular maintenance and updates workflow",
+      "steps": [
+        {
+          "step": 1,
+          "action": "status_check",
+          "command": "backup-automator status",
+          "description": "Check current project status"
+        },
+        {
+          "step": 2,
+          "action": "validate_script",
+          "command": "backup-validator validate",
+          "description": "Validate script integrity"
+        },
+        {
+          "step": 3,
+          "action": "update_docs",
+          "command": "backup-automator update-docs",
+          "description": "Refresh documentation"
+        },
+        {
+          "step": 4,
+          "action": "create_installers",
+          "command": "backup-automator create-installers",
+          "description": "Update installer scripts"
+        }
+      ]
+    },
+
+    "release_workflow": {
+      "description": "Create new release with proper versioning",
+      "steps": [
+        {
+          "step": 1,
+          "action": "pre_release_validation",
+          "command": "backup-validator validate",
+          "description": "Ensure script passes all validations"
+        },
+        {
+          "step": 2,
+          "action": "increment_version",
+          "command": "backup-automator increment-version",
+          "description": "Bump version number appropriately"
+        },
+        {
+          "step": 3,
+          "action": "update_all_docs",
+          "command": "backup-automator update-docs",
+          "description": "Update all documentation with new version"
+        },
+        {
+          "step": 4,
+          "action": "create_release_package",
+          "command": "backup-automator create-release",
+          "description": "Package everything for distribution"
+        }
+      ]
+    }
+  },
+
+  "standards": {
+    "function_requirements": [
+      "error_handling_with_return_codes",
+      "progress_tracking_indicators",
+      "space_and_path_validation",
+      "user_confirmation_for_destructive_ops",
+      "system_file_exclusions",
+      "operation_summaries_with_timing"
+    ],
+
+    "menu_integration_requirements": [
+      "emoji_definition_first",
+      "menu_display_text_update",
+      "choice_range_update",
+      "case_handler_addition",
+      "error_message_update"
+    ],
+
+    "rsync_usage_standards": [
+      "always_include_progress_flag",
+      "use_stats_for_summaries",
+      "exclude_system_files",
+      "handle_error_codes_appropriately",
+      "provide_timing_information"
+    ]
+  },
+
+  "usage": {
+    "quick_validation": "backup-validator validate",
+    "enhancement_guide": "backup-validator guide",
+    "fix_common_issues": "backup-validator quick-fix",
+    "project_status": "backup-automator status",
+    "update_everything": "backup-automator full-release",
+    "version_bump": "backup-automator increment-version"
+  }
+}
