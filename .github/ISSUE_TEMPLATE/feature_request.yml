@@ -1,0 +1,119 @@
+name: 💡 Feature Request
+description: Suggest a new feature or enhancement for backup-drive-organizer
+title: "[FEATURE] "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to suggest a new feature! Please provide as much detail as possible.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-flight checklist
+      options:
+        - label: I have searched existing issues and this is not a duplicate
+          required: true
+        - label: I have read the [feature documentation](https://github.com/yourrepo/backup-drive-organizer/blob/main/FEATURES.md)
+          required: true
+        - label: This feature would benefit other users, not just my specific use case
+          required: true
+
+  - type: dropdown
+    id: feature-type
+    attributes:
+      label: Feature Type
+      description: What type of feature are you requesting?
+      options:
+        - Device Support (new phone/camera patterns)
+        - File Organization (new organization methods)
+        - User Interface (UI/UX improvements)
+        - Performance (speed/efficiency improvements)
+        - Safety/Recovery (data protection features)
+        - Integration (external tool support)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Description
+      description: What problem does this feature solve? What use case does it address?
+      placeholder: |
+        Currently, I have to...
+        This is frustrating because...
+        It would be helpful if...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe your proposed solution or feature in detail
+      placeholder: |
+        I would like the tool to...
+        It should work by...
+        The user interface could...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Considered Alternatives
+      description: Have you considered any alternative solutions or workarounds?
+      placeholder: |
+        Alternative 1: ...
+        Alternative 2: ...
+        Current workaround: ...
+
+  - type: textarea
+    id: device-patterns
+    attributes:
+      label: Device/File Patterns (if applicable)
+      description: If requesting device support, provide example filenames and device details
+      placeholder: |
+        Device: Samsung Galaxy S24 Ultra
+        Photo pattern: IMG_20240101_123456_789.jpg
+        Video pattern: VID_20240101_123456.mp4
+        Special features: 100x zoom files, 8K video, etc.
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority Level
+      description: How important is this feature to you?
+      options:
+        - Nice to have
+        - Would be helpful
+        - Important for my workflow
+        - Critical/blocking issue
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-cases
+    attributes:
+      label: Use Cases
+      description: Describe specific scenarios where this feature would be useful
+      placeholder: |
+        Use case 1: When organizing...
+        Use case 2: When working with...
+        Use case 3: For users who...
+
+  - type: textarea
+    id: mockups
+    attributes:
+      label: Mockups/Examples
+      description: If you have mockups, screenshots, or examples, please share them here
+      placeholder: Drag and drop images here or provide links...
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Any other information that might be helpful
+      placeholder: Related features, similar tools, technical constraints, etc...

@@ -1,0 +1,150 @@
+name: 📱 Device Support Request
+description: Request support for a new phone, camera, or device file patterns
+title: "[DEVICE] "
+labels: ["device-support", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Request support for a new device! Please provide file pattern examples and device information.
+
+  - type: input
+    id: device-name
+    attributes:
+      label: Device Name
+      description: Full device name and model
+      placeholder: "Samsung Galaxy S24 Ultra, iPhone 15 Pro Max, OnePlus 12, etc."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: device-type
+    attributes:
+      label: Device Type
+      description: What type of device is this?
+      options:
+        - Smartphone (Android)
+        - iPhone
+        - Digital Camera
+        - Action Camera (GoPro, etc.)
+        - Drone Camera
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: photo-patterns
+    attributes:
+      label: Photo File Patterns
+      description: Provide 5-10 example photo filenames from this device
+      placeholder: |
+        IMG_20240101_123456.jpg
+        PANO_20240101_123456.jpg
+        PORTRAIT_20240101_123456.jpg
+        NIGHT_20240101_123456.jpg
+        PRO_20240101_123456.jpg
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: video-patterns
+    attributes:
+      label: Video File Patterns
+      description: Provide example video filenames from this device
+      placeholder: |
+        VID_20240101_123456.mp4
+        SLOW_20240101_123456.mp4
+        HYPERLAPSE_20240101_123456.mp4
+      render: text
+
+  - type: textarea
+    id: special-patterns
+    attributes:
+      label: Special File Patterns
+      description: Any special modes, burst photos, live photos, or unique file types
+      placeholder: |
+        BURST_20240101_123456_001.jpg
+        MVIMG_20240101_123456.jpg (Motion Video)
+        COLLAGE_20240101_123456.jpg
+
+  - type: input
+    id: os-version
+    attributes:
+      label: Device OS Version
+      description: What OS version is the device running?
+      placeholder: "Android 14, iOS 17.2, etc."
+
+  - type: textarea
+    id: camera-app
+    attributes:
+      label: Camera App Information
+      description: Default camera app or any special camera apps used
+      placeholder: |
+        Default Samsung Camera app v12.0
+        Google Camera (GCam) mod
+        Third-party app: Open Camera
+
+  - type: dropdown
+    id: currently-detected
+    attributes:
+      label: Current Detection Status
+      description: How does backup-drive-organizer currently handle these files?
+      options:
+        - Correctly detects as camera files
+        - Incorrectly detects as downloaded files
+        - Not detected at all
+        - Mixed results (some work, some don't)
+        - Haven't tested yet
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshot-patterns
+    attributes:
+      label: Screenshot Patterns (if applicable)
+      description: How does this device name screenshot files?
+      placeholder: |
+        Screenshot_20240101_123456.png
+        Screenrecord_20240101_123456.mp4
+
+  - type: checkboxes
+    id: special-features
+    attributes:
+      label: Special Camera Features
+      description: Check all that apply to this device
+      options:
+        - label: Multiple camera lenses (wide, ultra-wide, telephoto)
+        - label: Night mode/Low light mode
+        - label: Portrait mode/Depth effect
+        - label: Panorama mode
+        - label: Burst/Continuous shooting
+        - label: Slow motion video
+        - label: Time-lapse/Hyperlapse
+        - label: Live photos/Motion photos
+        - label: RAW/DNG file support
+        - label: Pro/Manual mode
+        - label: AI scene detection
+        - label: 8K video recording
+        - label: HDR photography
+
+  - type: textarea
+    id: sample-files
+    attributes:
+      label: Sample Files
+      description: If possible, provide a few sample filenames with their actual creation dates
+      placeholder: |
+        IMG_20240315_143022.jpg - taken on March 15, 2024 at 2:30 PM
+        VID_20240315_143045.mp4 - taken on March 15, 2024 at 2:30 PM
+        PANO_20240315_143100.jpg - taken on March 15, 2024 at 2:31 PM
+
+  - type: textarea
+    id: additional-info
+    attributes:
+      label: Additional Information
+      description: Any other details that might help with device support
+      placeholder: |
+        - Device has unique file organization
+        - Special EXIF data patterns
+        - Regional variations in file naming
+        - Known issues or quirks
