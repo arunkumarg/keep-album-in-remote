@@ -5,22 +5,30 @@ A smart organization tool for external backup drives, specifically designed to h
 ## 🎯 The Problem This Solves
 
 We've all been there - you have multiple 2TB external drives filled with:
-- iPhone backups with random IMG_1234.jpg files
+- iPhone photos from different models (iPhone 4, iPhone 8, iPhone 8+, etc.) with varying naming patterns
 - Android photos with long timestamp names
 - WhatsApp images and videos scattered everywhere
-- Downloaded pictures mixed with camera captures
+- Downloaded pictures mixed with genuine camera captures
 - Documents, music, and project files in a mess
-- No clear organization by date or type
+- No clear organization by date or iPhone model generation
 
 **This tool fixes that chaos** by intelligently organizing your backup drives with minimal effort.
 
 ## 🌟 Key Features
 
 ### 📸 Smart Media Detection
-- **iPhone Camera Files**: Detects `IMG_*.jpg`, `MOV_*.mp4`, `PANO_*.jpg`, etc.
-- **Android Camera Files**: Recognizes `IMG_20240101_*.jpg`, `VID_*.mp4`, `MVIMG_*.jpg`
-- **Downloaded Files**: Identifies WhatsApp images, screenshots, saved pictures
-- **Date Extraction**: Uses EXIF data when available, falls back to file dates
+- **iPhone Camera Files**: Intelligently detects patterns across iPhone generations:
+  - iPhone 4/4S/5/5S: `IMG_0001.jpg`, `IMG_0002.jpg` (sequential numbering)
+  - iPhone 6/6+/7/7+: `IMG_1234.jpg`, `MOV_5678.mp4` (higher number ranges)
+  - iPhone 8/8+/X and newer: `IMG_E1234.jpg`, `PANO_5678.jpg`, Live Photos
+  - Portrait Mode: `IMG_1234_PORTRAIT.jpg` (iPhone 7+ and newer)
+- **Android Camera Files**: Intelligently detects patterns across Android manufacturers:
+  - Samsung Galaxy: `20240101_123456.jpg`, `VID_20240101_123456.mp4`
+  - OnePlus: `IMG_20240101_123456.jpg`, `VID_20240101_123456.mp4`
+  - Motorola: `IMAG0001.jpg`, `VID_20240101_123456.mp4`
+  - Google Pixel: `PXL_20240101_123456789.jpg`, Motion Photos
+- **Downloaded Files**: Identifies WhatsApp images, screenshots, saved pictures vs genuine camera captures
+- **Date Extraction**: Uses EXIF data for accurate monthly organization, falls back to file dates
 
 ### 🗂️ Intelligent Organization
 - Creates clean **Year/Month** folder structure (`2024/03-March/`)
@@ -64,30 +72,53 @@ backup-drive-organizer
 
 ### Example Organization Structure
 
-**Before** (chaotic backup drive):
+**Before** (chaotic backup drive with mixed device generations):
 ```
 /Volumes/MyBackup/
-├── IMG_1234.jpg
+├── IMG_0001.jpg              # iPhone 4 era photo
+├── IMG_E1234.jpg             # iPhone 8+ photo
+├── IMG_5678_PORTRAIT.jpg     # iPhone 7+ portrait
+├── PANO_9012.jpg             # iPhone 6+ panorama
+├── 20240101_123456.jpg       # Samsung Galaxy photo
+├── IMG_20240101_123456.jpg   # OnePlus photo
+├── IMAG0001.jpg              # Motorola photo
+├── PXL_20240101_123456789.jpg # Google Pixel photo
 ├── WhatsApp Image 2024-01-15.jpg
-├── VID_20240101_123456.mp4
-├── random_downloaded_pic.jpg
-├── Screenshot_2024.png
-└── ... thousands more files
+├── Screenshot_2024.png       # Downloaded, not camera
+├── random_pic.jpg            # Downloaded, not camera
+└── ... thousands more files from different devices
 ```
 
-**After** (organized structure):
+**After** (organized by actual capture date, not filename pattern):
 ```
 /Volumes/MyBackup/Organized/
-├── Camera-Captures/
+├── Camera-Captures/        # Only genuine camera files (iPhone & Android)
 │   ├── Photos/
-│   │   ├── 2024/01-January/IMG_1234.jpg
-│   │   └── 2024/03-March/PANO_5678.jpg
+│   │   ├── 2024/01-January/
+│   │   │   ├── IMG_0001.jpg              # iPhone 4 photo (by EXIF date)
+│   │   │   ├── IMG_E1234.jpg             # iPhone 8+ photo (by EXIF date)
+│   │   │   ├── 20240101_123456.jpg       # Samsung Galaxy (by EXIF date)
+│   │   │   ├── IMG_20240101_123456.jpg   # OnePlus (by EXIF date)
+│   │   │   ├── IMAG0001.jpg              # Motorola (by EXIF date)
+│   │   │   └── PXL_20240101_123456789.jpg # Pixel (by EXIF date)
+│   │   ├── 2024/02-February/
+│   │   │   ├── PANO_9012.jpg             # iPhone 6+ panorama
+│   │   │   └── PANO_20240201_123456.jpg  # OnePlus panorama
+│   │   └── 2024/03-March/
+│   │       ├── IMG_5678_PORTRAIT.jpg     # iPhone 7+ portrait
+│   │       └── PRO_20240301_123456.jpg   # Samsung Pro mode
 │   └── Videos/
-│       └── 2024/01-January/MOV_9012.mp4
-├── Downloaded-Files/
+│       └── 2024/01-January/
+│           ├── MOV_0001.mp4              # iPhone 4 video
+│           ├── MOV_1234.mp4              # iPhone 8+ video
+│           ├── VID_20240101_123456.mp4   # Samsung/OnePlus video
+│           ├── VIDEO0001.mp4             # Motorola video
+│           └── PXL_20240101_123456789.mp4 # Pixel video
+├── Downloaded-Files/       # Non-camera files (screenshots, WhatsApp, etc.)
 │   ├── Photos/
 │   │   ├── 2024/01-January/WhatsApp Image.jpg
-│   │   └── 2024/02-February/Screenshot_2024.png
+│   │   ├── 2024/02-February/Screenshot_2024.png  # Could be from any device
+│   │   └── 2024/03-March/random_pic.jpg
 │   └── Videos/
 │       └── 2024/01-January/downloaded_video.mp4
 └── Documents/
@@ -99,10 +130,18 @@ backup-drive-organizer
 ### 1. 📸 Organize Media Files
 The crown jewel feature - intelligently sorts your photos and videos:
 
-**Smart Detection:**
-- **iPhone Patterns**: `IMG_1234.*`, `MOV_5678.*`, `PANO_9012.*`
-- **Android Patterns**: `IMG_20240101_123456.*`, `VID_*`, `MVIMG_*`
-- **Downloaded Patterns**: `WhatsApp*`, `Screenshot_*`, random names
+**Smart Detection by iPhone Generation:**
+- **iPhone 4/4S Era (2010-2012)**: `IMG_0001.jpg` to `IMG_9999.jpg`, `MOV_0001.mp4`
+- **iPhone 5/5S Era (2012-2014)**: `IMG_0001.jpg` with higher sequential ranges
+- **iPhone 6/6+ Era (2014-2016)**: `IMG_1234.jpg`, `MOV_5678.mp4`, `PANO_9012.jpg`
+- **iPhone 7/7+ Era (2016-2017)**: Added Portrait Mode `IMG_1234_PORTRAIT.jpg`
+- **iPhone 8/8+/X+ Era (2017+)**: `IMG_E1234.jpg`, HEIC format, Live Photos pairs
+- **Android Patterns by Manufacturer**:
+  - **Samsung Galaxy**: `20240101_123456.jpg`, `VID_20240101_123456.mp4`, `SVID_*`
+  - **OnePlus**: `IMG_20240101_123456.jpg`, `VID_20240101_123456.mp4`, `MVIMG_*` (Motion)
+  - **Motorola**: `IMAG0001.jpg`, `VIDEO0001.mp4`, timestamp-based variants
+  - **Google Pixel**: `PXL_20240101_123456789.jpg`, Motion Photos, Night Sight
+- **Downloaded/Non-Camera**: `WhatsApp*`, `Screenshot_*`, random filenames without camera patterns
 
 **Organization Logic:**
 - Uses **EXIF date** from photos when available
@@ -134,17 +173,42 @@ Monitor your backup setup:
 
 ## 📱 Device Support
 
-### iPhone Files Recognized
-- **Photos**: `IMG_1234.jpg`, `HEIC` files, `Live Photos`
-- **Videos**: `MOV_5678.mp4`, `Portrait videos`
-- **Panoramas**: `PANO_9012.jpg`
-- **Burst Photos**: `BURST_series`
+### iPhone Files Recognized (by Generation)
+- **iPhone 4/4S (2010-2012)**:
+  - Photos: `IMG_0001.jpg` to `IMG_9999.jpg` (JPEG only)
+  - Videos: `MOV_0001.mp4`, `MOV_0002.mp4`
+- **iPhone 5/5S/5C (2012-2014)**:
+  - Photos: `IMG_0001.jpg` (improved camera, same naming)
+  - Videos: `MOV_0001.mp4` (1080p support)
+- **iPhone 6/6+/7/7+ (2014-2017)**:
+  - Photos: `IMG_1234.jpg`, `PANO_5678.jpg` (panorama support)
+  - Videos: `MOV_1234.mp4`, Portrait videos on 7+
+  - Portrait Mode: `IMG_1234_PORTRAIT.jpg` (iPhone 7+ only)
+- **iPhone 8/8+/X and newer (2017+)**:
+  - Photos: `IMG_E1234.jpg`, `HEIC` files, Live Photos pairs
+  - Videos: `MOV_1234.mp4`, 4K support
+  - Burst Photos: `BURST_series`, Slo-Mo: `SLO_MO_*`
 
-### Android Files Recognized
-- **Photos**: `IMG_20240101_123456.jpg`, `DCIM_*`
-- **Videos**: `VID_20240101_123456.mp4`
-- **Motion Photos**: `MVIMG_*`
-- **Screenshots**: `Screenshot_*`, `Screenrecord_*`
+### Android Files Recognized (by Manufacturer)
+- **Samsung Galaxy Series**:
+  - Photos: `20240101_123456.jpg`, `20240101_123456_001.jpg` (burst)
+  - Videos: `VID_20240101_123456.mp4`, `SVID_*` (slow motion)
+  - Screenshots: `Screenshot_20240101_123456.jpg`
+  - Pro Mode: `PRO_20240101_123456.jpg`
+- **OnePlus Series**:
+  - Photos: `IMG_20240101_123456.jpg`, `PANO_20240101_123456.jpg`
+  - Videos: `VID_20240101_123456.mp4`
+  - Motion Photos: `MVIMG_20240101_123456.jpg`
+  - Screenshots: `Screenshot_20240101_123456.png`
+- **Motorola Series**:
+  - Photos: `IMAG0001.jpg`, `IMAG0002.jpg` (sequential)
+  - Videos: `VIDEO0001.mp4`, `VID_20240101_123456.mp4`
+  - Screenshots: `Screenshot_20240101-123456.png`
+- **Google Pixel Series**:
+  - Photos: `PXL_20240101_123456789.jpg` (nanosecond precision)
+  - Videos: `PXL_20240101_123456789.mp4`
+  - Motion Photos: `PXL_*_MOTION.jpg`
+  - Night Sight: `PXL_*_NIGHT.jpg`
 
 ### Downloaded/WhatsApp Files
 - **WhatsApp**: `WhatsApp Image/Video *`
