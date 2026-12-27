@@ -24,6 +24,8 @@ Shown with a [demo library](docs/screenshots/README.md). The stars and duplicate
 
 The tool is free, and you can use your own S3 storage. If you'd rather have your photos hosted for you, see the [hosted storage prices](docs/HOSTING.md).
 
+**Questions or help:** [arun.swer@gmail.com](mailto:arun.swer@gmail.com)
+
 The new app is in [`app/`](app): a private photo library that runs on your Mac and opens in Chrome. Start with its [README](app/README.md).
 
 The original shell script, Backup Drive Organizer, is still here and described below.

@@ -35,6 +35,6 @@ Prices are in US dollars, before tax, from Amazon's price list of 2026-12-16. Th
 
 ## How to ask
 
-[Open a storage help request](https://github.com/arunkumarg/keep-album-in-remote/issues/new?template=storage_help.yml) with roughly how many photos you have and how many GB. You'll get an estimate, and nothing is uploaded or charged until you've agreed to it.
+Email [arun.swer@gmail.com](mailto:arun.swer@gmail.com), or [open a storage help request](https://github.com/arunkumarg/keep-album-in-remote/issues/new?template=storage_help.yml), with roughly how many photos you have and how many GB. You'll get an estimate, and nothing is uploaded or charged until you've agreed to it.
 
-Requests are public. Don't include photos, names, addresses, passwords or AWS keys.
+Requests on GitHub are public, so use email for anything private. Never send passwords or AWS keys.
