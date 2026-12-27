@@ -1,0 +1,17 @@
+# Personal: never commit these
+library.config.json
+*.csv
+*.csv.*
+*.json
+!library.config.sample.json
+*.tmp
+venv/
+__pycache__/
+.DS_Store
+*.jpg
+*.jpeg
+*.heic
+*.png
+*.mov
+*.mp4
+*.jsonl

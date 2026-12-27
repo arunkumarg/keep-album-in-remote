@@ -1,0 +1,12 @@
+{
+  "title": "Our memories",
+  "root": "/Volumes/MyDrive",
+  "index": "master-index.csv",
+  "review": "~/Pictures/_Review",
+  "cache": "~/Pictures/_photo-library-cache",
+  "hide": ["Documents"],
+  "browser": "Google Chrome",
+  "port": 8766,
+  "s3": {"bucket": "", "region": "us-east-1", "profile": "default", "storage_class": "DEEP_ARCHIVE"},
+  "jobs": []
+}

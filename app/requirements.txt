@@ -1,0 +1,4 @@
+# Python libraries (installed by install.sh into a private "venv" folder)
+Pillow>=11.0        # opens photos and makes previews       library.py, blur_review.py
+pillow-heif>=1.0    # lets Pillow open iPhone .heic photos  library.py, blur_review.py
+numpy>=2.0          # works out the sharpness score         blur_review.py

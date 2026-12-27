@@ -1,3 +1,17 @@
+# KeepAlbumInRemote
+
+**Keep your memories. Clean your album. Store it remotely.**
+
+1. **Clean:** find duplicates, blurry shots and junk.
+2. **Keep:** choose the best memories, sorted by person and year.
+3. **Remote:** store a private copy in your own S3 bucket.
+
+The new app is in [`app/`](app): a private photo library that runs on your Mac and opens in Chrome. Start with its [README](app/README.md).
+
+The original shell script, Backup Drive Organizer, is still here and described below.
+
+---
+
 # Backup Drive Organizer v1.0.1
 
 Smart organization tool for external backup drives, specifically designed for iPhone/Android backup management.
