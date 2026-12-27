@@ -8,6 +8,55 @@
 
 ![The photo library: a menu on the left, photos by month, stars and Don't want buttons](docs/screenshots/library.jpg)
 
+## Why I built this
+
+I had one hard drive with about **600 GB of photos and videos, going back to 2005**. They were mine, my partner's and our family's, copied from every phone and camera we'd owned.
+
+Luckily, the backups were in folders with useful names:
+
+```
+Sam2008iphonebackup/
+2008AlexBirthday/
+Alex2009s23backup/
+```
+
+Inside them, it was a mess, and cleaning it up by hand was a nightmare:
+
+- **Duplicates:** the same photos in backup after backup
+- **WhatsApp downloads:** memes, greetings and web images mixed in with real memories
+- **Poor photos:** blurred, dark or accidental shots
+- **Tiny videos:** clips under 5 seconds
+- **One drive:** if it failed, 20 years of memories would be gone
+
+So I worked out a way to **group everything by person, year and album**, keeping the original album names, then **list what needs cleaning up** so I could decide before anything was removed. Only the clean version is stored, on a local drive or somewhere remote.
+
+On my own drive, this cleaned out **15,765 photos and videos (42 GB)**, about 15% of the collection.
+
+### What it does for you today
+
+| Problem | Today |
+|---|---|
+| Finding photos across years and people | **Ready:** browse by person, year and album |
+| Nearly identical shots | **Ready:** listed side by side, with the best one suggested |
+| Blurred, dark and weak photos | **Ready:** star ratings and review lists |
+| Papers, screens and receipts | **Ready:** listed for review |
+| Storing the clean copy | **Ready:** upload to your own Amazon S3 |
+| Sorting old backups into person and year folders | **By hand for now.** I used my own scripts, which aren't ready to share yet |
+| Exact duplicates, WhatsApp images and videos under 5 seconds | **Coming next,** for the same reason |
+
+The tool never deletes your photos. It only marks the ones you choose.
+
+### Why Amazon S3, not iCloud?
+
+Cost. For a 600 GB collection, in US prices from December 2026:
+
+| | A year |
+|---|---|
+| iCloud+ (needs the 2 TB plan) | About $120 |
+| Amazon S3 Deep Archive, in your own account | **About $7**, plus a few dollars once to upload |
+
+They aren't the same thing. iCloud keeps photos on all your devices, ready to open. Deep Archive is a **safety copy**: getting photos back takes 12 to 48 hours, and downloading all 600 GB would cost about $50. I browse from my own drive and keep S3 in case it fails.
+
 ## See it
 
 | | |
