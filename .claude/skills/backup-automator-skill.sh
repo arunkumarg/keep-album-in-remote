@@ -28,15 +28,25 @@ show_usage() {
     echo -e "${CYAN}Usage:${NC}"
     echo "  $0 update-docs                    - Update README and function docs"
     echo "  $0 create-installers              - Create install.sh and uninstall.sh"
-    echo "  $0 increment-version [type]       - Increment version (patch|minor|major)"
+    echo "  $0 increment-version [type]       - Increment version"
     echo "  $0 create-release                 - Create release package"
     echo "  $0 full-release [changes...]      - Complete release cycle"
     echo "  $0 status                         - Show current project status"
     echo
+    echo -e "${CYAN}Version Types (alpha.x.y until stable 1.0.0):${NC}"
+    echo "  patch/minor/major - Increment alpha version (alpha.x.y)"
+    echo "  alpha             - Stay in alpha development"
+    echo "  beta              - Promote to beta (beta.x.y)"
+    echo "  rc                - Promote to release candidate (rc.x.y)"
+    echo "  stable            - Release as v1.0.0 stable"
+    echo
     echo -e "${CYAN}Examples:${NC}"
     echo "  $0 update-docs"
-    echo "  $0 increment-version minor"
-    echo "  $0 full-release \"Added S3 sync support\" \"Fixed menu bug\""
+    echo "  $0 increment-version alpha    # alpha.1.1 → alpha.1.2"
+    echo "  $0 increment-version major    # alpha.1.2 → alpha.2.0"
+    echo "  $0 increment-version beta     # alpha.1.2 → beta.1.2"
+    echo "  $0 increment-version stable   # alpha.1.2 → 1.0.0"
+    echo "  $0 full-release \"Added S3 sync support\""
     echo "  $0 status"
 }
 
@@ -156,8 +166,8 @@ increment_version() {
         return 1
     fi
 
-    if [[ ! "$version_type" =~ ^(patch|minor|major)$ ]]; then
-        echo -e "${RED}❌ Invalid version type. Use: patch, minor, or major${NC}"
+    if [[ ! "$version_type" =~ ^(patch|minor|major|alpha|beta|rc|stable)$ ]]; then
+        echo -e "${RED}❌ Invalid version type. Use: patch, minor, major, alpha, beta, rc, or stable${NC}"
         return 1
     fi
 

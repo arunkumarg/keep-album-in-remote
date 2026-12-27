@@ -44,26 +44,106 @@ class BackupAutomator:
             return "1.0.0"
 
     def increment_version(self, version_type: str = "patch") -> str:
-        """Increment version number"""
+        """Increment version number with alpha.x.y format until 1.0 release"""
         current = self.get_current_version()
-        parts = current.split(".")
 
-        if len(parts) != 3:
-            return "1.0.0"
+        # Handle alpha.x.y format
+        if current.startswith("alpha."):
+            # Parse alpha.major.minor format
+            parts = current.replace("alpha.", "").split(".")
+            if len(parts) != 2:
+                return "alpha.1.0"
 
-        major, minor, patch = map(int, parts)
+            major, minor = map(int, parts)
 
-        if version_type == "major":
-            major += 1
-            minor = 0
-            patch = 0
-        elif version_type == "minor":
-            minor += 1
-            patch = 0
-        else:  # patch
-            patch += 1
+            if version_type == "major":
+                major += 1
+                minor = 0
+                new_version = f"alpha.{major}.{minor}"
+            elif version_type == "minor" or version_type == "patch":
+                minor += 1
+                new_version = f"alpha.{major}.{minor}"
+            elif version_type == "alpha":
+                # Stay in alpha, increment minor
+                minor += 1
+                new_version = f"alpha.{major}.{minor}"
+            elif version_type == "beta":
+                # Promote to beta.x.y
+                new_version = f"beta.{major}.{minor}"
+            elif version_type == "rc":
+                # Promote to rc.x.y
+                new_version = f"rc.{major}.{minor}"
+            elif version_type == "stable":
+                # First stable release is always 1.0.0
+                new_version = "1.0.0"
+            else:
+                # Default alpha increment
+                minor += 1
+                new_version = f"alpha.{major}.{minor}"
 
-        new_version = f"{major}.{minor}.{patch}"
+        elif current.startswith("beta."):
+            # Parse beta.x.y format
+            parts = current.replace("beta.", "").split(".")
+            if len(parts) != 2:
+                return "beta.1.0"
+
+            major, minor = map(int, parts)
+
+            if version_type == "major":
+                major += 1
+                minor = 0
+                new_version = f"beta.{major}.{minor}"
+            elif version_type == "minor" or version_type == "patch" or version_type == "beta":
+                minor += 1
+                new_version = f"beta.{major}.{minor}"
+            elif version_type == "rc":
+                new_version = f"rc.{major}.{minor}"
+            elif version_type == "stable":
+                new_version = "1.0.0"
+            else:
+                minor += 1
+                new_version = f"beta.{major}.{minor}"
+
+        elif current.startswith("rc."):
+            # Parse rc.x.y format
+            parts = current.replace("rc.", "").split(".")
+            if len(parts) != 2:
+                return "rc.1.0"
+
+            major, minor = map(int, parts)
+
+            if version_type == "major":
+                major += 1
+                minor = 0
+                new_version = f"rc.{major}.{minor}"
+            elif version_type == "minor" or version_type == "patch" or version_type == "rc":
+                minor += 1
+                new_version = f"rc.{major}.{minor}"
+            elif version_type == "stable":
+                new_version = "1.0.0"
+            else:
+                minor += 1
+                new_version = f"rc.{major}.{minor}"
+
+        else:
+            # Handle stable versions (standard semantic versioning)
+            parts = current.split(".")
+            if len(parts) != 3:
+                return "1.0.0"
+
+            major, minor, patch = map(int, parts)
+
+            if version_type == "major":
+                major += 1
+                minor = 0
+                patch = 0
+            elif version_type == "minor":
+                minor += 1
+                patch = 0
+            else:  # patch or default
+                patch += 1
+
+            new_version = f"{major}.{minor}.{patch}"
 
         # Update version in script
         self._update_script_version(new_version)
@@ -152,14 +232,54 @@ class BackupAutomator:
         """Update README.md with current features and usage"""
         try:
             readme_path = self.project_root / "README.md"
+            # The front page now describes KeepAlbumInRemote, so never replace it
+            if readme_path.exists() and not readme_path.read_text().startswith("# Backup Drive Organizer"):
+                print("README.md is not the Backup Drive Organizer README, so it was left unchanged.")
+                return False
             version = self.get_current_version()
             features = self.extract_features()
 
-            readme_content = f"""# Backup Drive Organizer v{version}
+            # Add development status warning for pre-release versions
+            status_warning = ""
+            if version.startswith("alpha."):
+                status_warning = """
+> ⚠️ **ALPHA VERSION - UNDER ACTIVE DEVELOPMENT**
+>
+> This software is in alpha stage and under active development. Features may change,
+> and bugs may exist. Use with caution on important data and always backup first.
+>
+> **The first stable release will be v1.0.0**
+>
+> **Not recommended for production use.**
+
+"""
+            elif version.startswith("beta."):
+                status_warning = """
+> ⚠️ **BETA VERSION - TESTING PHASE**
+>
+> This software is in beta testing. Most features are stable but some issues may remain.
+> Please test thoroughly before using on important data.
+>
+> **The first stable release will be v1.0.0**
+
+"""
+            elif version.startswith("rc."):
+                status_warning = """
+> 📋 **RELEASE CANDIDATE**
+>
+> This is a release candidate version. Features are stable and ready for final testing.
+> The next release will be v1.0.0 stable.
+
+"""
+
+            # Format version display properly
+            version_display = f"v{version}" if not version.startswith(('alpha.', 'beta.', 'rc.')) else f"v {version}"
+
+            readme_content = f"""# Backup Drive Organizer {version_display}
 
 Smart organization tool for external backup drives, specifically designed for iPhone/Android backup management.
 
-## Features
+{status_warning}## Features
 
 """
 
@@ -277,9 +397,10 @@ MIT License - see LICENSE file for details.
     def create_installer(self) -> bool:
         """Create an installer script"""
         try:
+            version = self.get_current_version()
             installer_content = f'''#!/bin/bash
 
-# Backup Drive Organizer Installer v{self.get_current_version()}
+# Backup Drive Organizer Installer v{version}
 # Installs the backup drive organizer tool
 
 set -e
@@ -288,13 +409,42 @@ INSTALL_DIR="/usr/local/bin"
 SCRIPT_NAME="backup-drive-organizer"
 GITHUB_URL="https://raw.githubusercontent.com/username/backup-drive-organizer/main"
 
-echo "🚀 Installing Backup Drive Organizer v{self.get_current_version()}"
+# Get the current version from the local script if available
+LOCAL_VERSION="{version}"
+if [[ -f "$SCRIPT_NAME" ]]; then
+    LOCAL_VERSION=$(grep '^VERSION=' "$SCRIPT_NAME" | cut -d'"' -f2)
+fi
+
+echo "🚀 Installing Backup Drive Organizer v$LOCAL_VERSION"
 echo
 
 # Check if running on macOS
 if [[ "$(uname)" != "Darwin" ]]; then
     echo "❌ This installer is for macOS only"
     exit 1
+fi
+
+# Detect if we're in the development directory
+if [[ -f "./$SCRIPT_NAME" ]]; then
+    echo "📍 Detected local development installation"
+    LOCAL_INSTALL=true
+    SOURCE_FILE="./$SCRIPT_NAME"
+
+    if [[ "$LOCAL_VERSION" == alpha.* ]]; then
+        echo "⚠️  Installing ALPHA VERSION - under active development"
+        echo "   Features may change and bugs may exist"
+        echo
+        echo -n "Continue with alpha installation? (y/N): "
+        read -r confirm
+        if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+            echo "Installation cancelled"
+            exit 0
+        fi
+    fi
+else
+    echo "🌐 Remote installation from GitHub"
+    LOCAL_INSTALL=false
+    SOURCE_FILE="/tmp/$SCRIPT_NAME"
 fi
 
 # Check for sudo access if installing to /usr/local/bin
@@ -306,41 +456,54 @@ if [[ "$INSTALL_DIR" == "/usr/local/bin" ]]; then
     }}
 fi
 
-# Download the script
-echo "📥 Downloading backup-drive-organizer..."
-if command -v curl &> /dev/null; then
-    curl -fsSL "$GITHUB_URL/$SCRIPT_NAME" -o "/tmp/$SCRIPT_NAME" || {{
-        echo "❌ Failed to download script"
+if [[ "$LOCAL_INSTALL" == "false" ]]; then
+    # Download the script from GitHub
+    echo "📥 Downloading backup-drive-organizer..."
+    if command -v curl &> /dev/null; then
+        curl -fsSL "$GITHUB_URL/$SCRIPT_NAME" -o "/tmp/$SCRIPT_NAME" || {{
+            echo "❌ Failed to download script from GitHub"
+            echo "💡 If you're in the development directory, the script should be local"
+            echo "   Make sure backup-drive-organizer file exists in current directory"
+            exit 1
+        }}
+    elif command -v wget &> /dev/null; then
+        wget -q "$GITHUB_URL/$SCRIPT_NAME" -O "/tmp/$SCRIPT_NAME" || {{
+            echo "❌ Failed to download script from GitHub"
+            echo "💡 If you're in the development directory, the script should be local"
+            echo "   Make sure backup-drive-organizer file exists in current directory"
+            exit 1
+        }}
+    else
+        echo "❌ Neither curl nor wget found. Please install one of them."
         exit 1
-    }}
-elif command -v wget &> /dev/null; then
-    wget -q "$GITHUB_URL/$SCRIPT_NAME" -O "/tmp/$SCRIPT_NAME" || {{
-        echo "❌ Failed to download script"
-        exit 1
-    }}
-else
-    echo "❌ Neither curl nor wget found. Please install one of them."
-    exit 1
+    fi
 fi
 
-# Verify download
-if [[ ! -f "/tmp/$SCRIPT_NAME" ]]; then
-    echo "❌ Download failed"
+# Verify source file exists
+if [[ ! -f "$SOURCE_FILE" ]]; then
+    echo "❌ Source file not found: $SOURCE_FILE"
     exit 1
 fi
 
 # Install the script
-echo "📦 Installing to $INSTALL_DIR..."
+if [[ "$LOCAL_INSTALL" == "true" ]]; then
+    echo "📦 Installing local development version to $INSTALL_DIR..."
+else
+    echo "📦 Installing downloaded version to $INSTALL_DIR..."
+fi
+
 if [[ "$INSTALL_DIR" == "/usr/local/bin" ]]; then
-    sudo cp "/tmp/$SCRIPT_NAME" "$INSTALL_DIR/$SCRIPT_NAME"
+    sudo cp "$SOURCE_FILE" "$INSTALL_DIR/$SCRIPT_NAME"
     sudo chmod +x "$INSTALL_DIR/$SCRIPT_NAME"
 else
-    cp "/tmp/$SCRIPT_NAME" "$INSTALL_DIR/$SCRIPT_NAME"
+    cp "$SOURCE_FILE" "$INSTALL_DIR/$SCRIPT_NAME"
     chmod +x "$INSTALL_DIR/$SCRIPT_NAME"
 fi
 
-# Clean up
-rm "/tmp/$SCRIPT_NAME"
+# Clean up temporary file only if it was downloaded
+if [[ "$LOCAL_INSTALL" == "false" && -f "/tmp/$SCRIPT_NAME" ]]; then
+    rm "/tmp/$SCRIPT_NAME"
+fi
 
 # Check installation
 if command -v backup-drive-organizer &> /dev/null; then
@@ -349,16 +512,66 @@ if command -v backup-drive-organizer &> /dev/null; then
     echo "🎯 Usage:"
     echo "   backup-drive-organizer"
     echo
-    echo "💡 Recommended: Install exiftool for better date detection"
-    echo "   brew install exiftool"
+
+    if [[ "$LOCAL_VERSION" == alpha.* ]]; then
+        echo "⚠️  ALPHA VERSION INSTALLED"
+        echo "   This is development software - use with caution"
+        echo "   Always backup important data before using"
+        echo
+    fi
+
+    echo "💡 Dependencies Setup:"
+
+    # Check if Homebrew is installed
+    if command -v brew &> /dev/null; then
+        echo "   ✅ Homebrew detected"
+        echo
+        echo "📦 Would you like to install recommended dependencies?"
+        echo "   • exiftool  - Better photo date detection"
+        echo "   • awscli    - AWS S3 sync support"
+        echo "   • s3cmd     - Alternative S3 tool"
+        echo
+        echo -n "Install dependencies with Homebrew? (y/N): "
+        read -r install_deps
+
+        if [[ "$install_deps" =~ ^[Yy]$ ]]; then
+            echo
+            echo "🍺 Installing dependencies with Homebrew..."
+
+            # Install each dependency
+            for dep in exiftool awscli s3cmd; do
+                echo "Installing $dep..."
+                if brew install "$dep" 2>/dev/null; then
+                    echo "   ✅ $dep installed successfully"
+                else
+                    echo "   ⚠️  $dep installation failed or already installed"
+                fi
+            done
+
+            echo
+            echo "✅ Dependency installation completed!"
+        else
+            echo
+            echo "⚪ Skipped dependency installation"
+            echo "   You can install them later with:"
+            echo "   brew install exiftool awscli s3cmd"
+        fi
+    else
+        echo "   ⚠️  Homebrew not found"
+        echo "   Install Homebrew first: /bin/bash -c \\"\\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\\""
+        echo "   Then run: brew install exiftool awscli s3cmd"
+    fi
 else
     echo "⚠️  Installation completed but command not found in PATH"
     echo "   Try running: $INSTALL_DIR/$SCRIPT_NAME"
 fi
 
 echo
-echo "🎉 Ready to organize your backup drives!"
-'''
+if [[ "$LOCAL_VERSION" == alpha.* ]]; then
+    echo "🧪 Alpha version ready for testing!"
+else
+    echo "🎉 Ready to organize your backup drives!"
+fi'''
 
             installer_path = self.project_root / "install.sh"
             installer_path.write_text(installer_content)
