@@ -5,6 +5,7 @@ library.config.json
 *.json
 !library.config.sample.json
 *.tmp
+*.previous
 venv/
 __pycache__/
 .DS_Store
