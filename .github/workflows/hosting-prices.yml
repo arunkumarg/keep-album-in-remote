@@ -15,11 +15,12 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      TITLE: Update hosted prices to match Amazon
+      TITLE: Update hosted prices
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/hosting_prices.py | tee changes.txt
-        shell: bash
+      - run: python3 tools/hosting_prices.py > changes.txt
+        env:
+          HOSTED_PRICE_RATE: ${{ secrets.HOSTED_PRICE_RATE }}
       - name: Open a new pull request if a price changed
         run: |
           if git diff --quiet -- docs/HOSTING.md; then exit 0; fi
@@ -30,7 +31,7 @@ jobs:
           git switch -c "$b"
           git commit -m "$TITLE" -- docs/HOSTING.md
           git push origin "$b"
-          { echo "Amazon's prices changed, so the hosted prices need to change too:"; echo; echo '```'; cat changes.txt; echo '```'; } > body.md
+          { echo "The hosted prices need an update:"; echo; echo '```'; cat changes.txt; echo '```'; } > body.md
           # Needs "Allow GitHub Actions to create and approve pull requests" in the repo settings. Without it, an issue is opened instead.
           gh pr create --base main --head "$b" --title "$TITLE" --body-file body.md || {
             echo "[Open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$b?expand=1)" >> body.md

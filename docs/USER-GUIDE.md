@@ -137,7 +137,7 @@ A remote location keeps a copy of your clean album away from your Mac and drive.
 |---|---|---|
 | **Where photos are kept** | Amazon S3, in your account | Amazon S3, in the author's account |
 | **Who sets it up** | You, with the steps below | The author |
-| **What you pay** | Amazon's price, straight to Amazon | [3 times Amazon's price](HOSTING.md), for what you store, upload and download |
+| **What you pay** | Amazon's price, straight to Amazon | [The author's prices](HOSTING.md), for what you store, upload and download |
 | **Start here** | [Set up your own AWS account](#set-up-your-own-aws-account) | [Ask the author to host](#ask-the-author-to-host) |
 
 Both use S3 Deep Archive, which is cheap to keep but slow to get back.
@@ -205,7 +205,7 @@ If you did both, run `follow_moves.py --go` first, so moved photos keep their ma
 
 ## Get help
 
-**Would you like help managing or storing your photos?** You don't have to set up S3 yourself: the author can host your photos at [3 times Amazon's S3 price](HOSTING.md), for storage, upload and download. Email [arun.swer@gmail.com](mailto:arun.swer@gmail.com), or [open a storage help request](https://github.com/arunkumarg/keep-album-in-remote/issues/new?template=storage_help.yml), and say roughly how many photos you have and how many GB.
+**Would you like help managing or storing your photos?** You don't have to set up S3 yourself: the author can host your photos ([prices](HOSTING.md)). Email [arun.swer@gmail.com](mailto:arun.swer@gmail.com), or [open a storage help request](https://github.com/arunkumarg/keep-album-in-remote/issues/new?template=storage_help.yml), and say roughly how many photos you have and how many GB.
 
 **Found a problem?** [Report it](https://github.com/arunkumarg/keep-album-in-remote/issues/new/choose).
 

@@ -4,7 +4,7 @@ title: "[Help]: "
 body:
   - type: markdown
     attributes:
-      value: "This page is public. Please don't include photos, names, addresses, passwords or AWS keys. Hosting costs 3 times Amazon's S3 price, downloads included: https://github.com/arunkumarg/keep-album-in-remote/blob/main/docs/HOSTING.md"
+      value: "This page is public. Please don't include photos, names, addresses, passwords or AWS keys. Hosting prices, downloads included: https://github.com/arunkumarg/keep-album-in-remote/blob/main/docs/HOSTING.md"
   - type: input
     id: size
     attributes:

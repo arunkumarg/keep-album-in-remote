@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuilds the prices in docs/HOSTING.md from Amazon's public price list (S3 Glacier Deep Archive, US East).
+"""Keeps the prices in docs/HOSTING.md up to date. Needs the private setting HOSTED_PRICE_RATE.
 
   python3 tools/hosting_prices.py            update the page
   python3 tools/hosting_prices.py --check    only say whether it's out of date (exit code 1)
@@ -8,7 +8,7 @@ Stops without changing anything if a price is missing, or has more than doubled 
 import csv, os, re, sys, urllib.request
 from decimal import Decimal as D, ROUND_HALF_UP
 
-TIMES = 3  # hosted price = this many times Amazon's price
+RATE = os.environ.get("HOSTED_PRICE_RATE", "")  # private: never print it or write it to a file
 URL = "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/{}/current/us-east-1/index.csv"
 WANT = {  # name: (price list, usage type, operation, unit)
     "storage": ("AmazonS3GlacierDeepArchive", "TimedStorage-GDA-ByteHrs", "", "GB-Mo"),
@@ -38,19 +38,20 @@ def exact(x):
     s = f"{x.normalize():f}"; whole, _, part = s.partition("."); return f"${whole}.{part.ljust(2, '0')}"
 cents = lambda x: f"${x.quantize(D('.01'), ROUND_HALF_UP):,}"
 
-def page(P, date):
-    down = {k: P[k] + P["transfer"] for k in ("bulk", "standard")}; up = P["upload"] * 1000
-    row = lambda name, x, unit: f"| {name} | {exact(x)} {unit} | **{exact(x * TIMES)} {unit}** |"
-    year = lambda gb: cents(P["storage"] * gb * 12 * TIMES); send = lambda n: cents(P["upload"] * n * TIMES); get = lambda gb: cents(down["bulk"] * gb * TIMES)
-    return f"""{START} | {' '.join(f'{k}={v.normalize():f}' for k, v in P.items())} -->
-| | Amazon's price | Hosted price ({TIMES}x) |
-|---|---|---|
-{row("**Storage**", P["storage"], "per GB a month")}
-{row("**Upload**", up, "per 1,000 files")}
-{row("**Download**, ready within about 48 hours", down["bulk"], "per GB")}
-{row("**Download**, ready within about 12 hours", down["standard"], "per GB")}
+def hosted(P):
+    x = D(RATE); return {"storage": P["storage"] * x, "upload": P["upload"] * 1000 * x, "download48": (P["bulk"] + P["transfer"]) * x, "download12": (P["standard"] + P["transfer"]) * x}
 
-Prices are in US dollars, before tax, from Amazon's price list of {date}. The download price is Amazon's retrieval fee ({exact(P["bulk"])} or {exact(P["standard"])} per GB) plus its data transfer fee ({exact(P["transfer"])} per GB).
+def page(H, date):
+    year = lambda gb: cents(H["storage"] * gb * 12); send = lambda n: cents(H["upload"] * n / 1000); get = lambda gb: cents(H["download48"] * gb)
+    return f"""{START} | {' '.join(f'{k}={v.normalize():f}' for k, v in H.items())} -->
+| | Price |
+|---|---|
+| **Storage** | {exact(H["storage"])} per GB a month |
+| **Upload** | {exact(H["upload"])} per 1,000 files |
+| **Download**, ready within about 48 hours | {exact(H["download48"])} per GB |
+| **Download**, ready within about 12 hours | {exact(H["download12"])} per GB |
+
+Prices are in US dollars, before tax, as of {date}.
 
 ## What that comes to
 
@@ -62,15 +63,16 @@ Prices are in US dollars, before tax, from Amazon's price list of {date}. The do
 {END}"""
 
 if __name__ == "__main__":
+    if not re.fullmatch(r"[1-9]\d*(\.\d+)?", RATE): sys.exit("HOSTED_PRICE_RATE is missing or not a number. Nothing was changed.")
     text = open(PAGE, encoding="utf-8").read(); a, b = text.find(START), text.find(END)
     if a < 0 or b < a: sys.exit("The price markers are missing from docs/HOSTING.md. Nothing was changed.")
-    old = {k: D(v) for k, v in re.findall(r"(\w+)=([\d.]+)", text[a:text.index("-->", a)])}; P, date = fetch(); new = page(P, date)
-    for k, v in P.items():
-        if k in old and not old[k] / 2 <= v <= old[k] * 2: sys.exit(f"The {k} price went from {old[k]} to {v}. Check it by hand. Nothing was changed.")
+    old = {k: D(v) for k, v in re.findall(r"(\w+)=([\d.]+)", text[a:text.index("-->", a)])}; P, date = fetch(); H = hosted(P); new = page(H, date)
+    for k, v in H.items():
+        if k in old and not old[k] / 2 <= v <= old[k] * 2: sys.exit(f"The {k} price went from {exact(old[k])} to {exact(v)}. Check it by hand. Nothing was changed.")
     # a new list with the same prices isn't a change
-    undated = lambda s: re.sub(r"price list of [\d-]+", "", s)
+    undated = lambda s: re.sub(r"as of [\d-]+", "", s)
     if undated(new) == undated(text[a:b + len(END)]): print("Prices are up to date."); sys.exit(0)
-    for k, v in P.items():
-        if k in old and old[k] != v: print(f"{k}: {old[k]} -> {v}")
+    for k, v in H.items():
+        if k in old and old[k] != v: print(f"{k}: {exact(old[k])} -> {exact(v)}")
     if "--check" in sys.argv: print("The price page is out of date."); sys.exit(1)
     open(PAGE, "w", encoding="utf-8").write(text[:a] + new + text[b + len(END):]); print("Updated docs/HOSTING.md")

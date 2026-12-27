@@ -2,17 +2,17 @@
 
 **You don't need this to use the tool.** It's free, and you can [use your own AWS account](USER-GUIDE.md#set-up-your-own-aws-account) and pay Amazon directly.
 
-If you'd rather not, choose **hosted by the author**: your photos are stored in the author's AWS account, and you pay for what you use. The price is **3 times Amazon's S3 price in US East** for storage, upload and download.
+If you'd rather not, choose **hosted by the author**: your photos are stored in the author's AWS account, and you pay for what you use. Storage, upload and download are each charged.
 
-<!-- prices: made by tools/hosting_prices.py, don't edit by hand | transfer=0.09 storage=0.00099 upload=0.00005 bulk=0.0025 standard=0.02 -->
-| | Amazon's price | Hosted price (3x) |
-|---|---|---|
-| **Storage** | $0.00099 per GB a month | **$0.00297 per GB a month** |
-| **Upload** | $0.05 per 1,000 files | **$0.15 per 1,000 files** |
-| **Download**, ready within about 48 hours | $0.0925 per GB | **$0.2775 per GB** |
-| **Download**, ready within about 12 hours | $0.11 per GB | **$0.33 per GB** |
+<!-- prices: made by tools/hosting_prices.py, don't edit by hand | storage=0.00297 upload=0.15 download48=0.2775 download12=0.33 -->
+| | Price |
+|---|---|
+| **Storage** | $0.00297 per GB a month |
+| **Upload** | $0.15 per 1,000 files |
+| **Download**, ready within about 48 hours | $0.2775 per GB |
+| **Download**, ready within about 12 hours | $0.33 per GB |
 
-Prices are in US dollars, before tax, from Amazon's price list of 2026-12-16. The download price is Amazon's retrieval fee ($0.0025 or $0.02 per GB) plus its data transfer fee ($0.09 per GB).
+Prices are in US dollars, before tax, as of 2026-12-16.
 
 ## What that comes to
 
@@ -30,8 +30,8 @@ Prices are in US dollars, before tax, from Amazon's price list of 2026-12-16. Th
 - **Every download is charged,** including getting everything back when you leave.
 - **Each file is charged for at least 180 days,** even if it's removed sooner. This is Amazon's rule.
 - **Large files cost slightly more to upload,** because they're sent in parts.
-- **Amazon's small extra fees,** such as retrieval requests, are also charged at 3 times.
-- **Prices follow Amazon's, up or down.** You pay 3 times Amazon's price at the time you use it. This page is checked against Amazon's price list every week.
+- **Small extra fees,** such as retrieval requests, are included in your estimate.
+- **Prices can go up or down** when storage costs change. This page is checked every week.
 
 ## How to ask
 

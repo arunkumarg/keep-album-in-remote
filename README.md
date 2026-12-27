@@ -29,7 +29,7 @@ The tool is free. Keeping a remote copy is optional, and you choose where:
 | | Your own AWS account | Hosted by the author |
 |---|---|---|
 | **Set up by** | You | The author |
-| **You pay** | Amazon's price, straight to Amazon | 3 times Amazon's price, for what you store, upload and download |
+| **You pay** | Amazon's price, straight to Amazon | The author's prices, for what you store, upload and download |
 | **Next step** | [Follow the guide](docs/USER-GUIDE.md#set-up-your-own-aws-account) | [Read the details and prices](docs/HOSTING.md) |
 
 **Questions or help:** [arun.swer@gmail.com](mailto:arun.swer@gmail.com)
