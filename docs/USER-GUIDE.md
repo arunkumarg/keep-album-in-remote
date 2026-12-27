@@ -1,0 +1,192 @@
+# User guide
+
+KeepAlbumInRemote helps you clean up years of photos, keep the best, and store a copy safely. It runs on your Mac and opens in Chrome.
+
+**In short:** put your photos on a drive or in a folder, run four commands, and review them in your browser. Online backup is optional.
+
+- [What you need](#what-you-need)
+- [1. Install](#1-install)
+- [2. Try it on sample pictures](#2-try-it-on-sample-pictures)
+- [3. Choose where your photos live](#3-choose-where-your-photos-live)
+- [4. Tell the tool where to look](#4-tell-the-tool-where-to-look)
+- [5. Build your library](#5-build-your-library)
+- [6. Review and clean up](#6-review-and-clean-up)
+- [7. Back up online (optional)](#7-back-up-online-optional)
+- [When you add or move photos](#when-you-add-or-move-photos)
+- [If something goes wrong](#if-something-goes-wrong)
+- [Get help](#get-help)
+
+## What you need
+
+| | |
+|---|---|
+| **A Mac** | macOS 15 or later. The photo checks use Apple's built-in Vision |
+| **Google Chrome** | Shows your library |
+| **A place with your photos** | An external drive, or a folder on your Mac |
+| **A second copy of your photos** | Make one before you start. This is an early version |
+| **An AWS account** | Only for the optional online backup |
+
+## 1. Install
+
+Open **Terminal** and run:
+
+```bash
+xcode-select --install      # skip if you already have it
+git clone https://github.com/arunkumarg/keep-album-in-remote.git
+cd keep-album-in-remote/app
+./install.sh
+```
+
+The installer lists what you have and what's missing, and asks before it downloads anything. `adb`, `aws` and the NTFS driver are optional.
+
+Run all the commands below from this `app` folder.
+
+## 2. Try it on sample pictures
+
+```bash
+venv/bin/python demo.py
+```
+
+This builds a small library from free pictures and opens it. Your own photos aren't touched. Press **Ctrl+C** in Terminal to stop it, and delete the `KeepAlbumDemo` folder in your home folder when you're done.
+
+## 3. Choose where your photos live
+
+Use an **external drive** or a **folder on your Mac**. Inside it, make a folder called `Pictures`, arranged by person, year and album:
+
+```
+MyDrive/
+└── Pictures/
+    ├── Asha/
+    │   └── 2024/
+    │       ├── Goa trip/
+    │       └── iPhone backup/
+    ├── Ravi/
+    │   └── 2023/
+    └── Family/
+        └── 2022/
+            └── Wedding/
+```
+
+- The person and year folders are needed. Files outside them are skipped and counted.
+- Use any names you like for people. `Family` works well for shared events.
+- **You arrange these folders yourself in Finder.** The tool doesn't sort phone backups for you yet.
+
+**Getting photos off your phone**
+
+| From | How |
+|---|---|
+| iPhone | Connect it and use **Image Capture** on the Mac |
+| Apple Photos app | Select the photos, then **File → Export → Export Unmodified Originals** |
+| Android | Connect it by USB, then copy the `DCIM` folder with a file transfer app or `adb pull /sdcard/DCIM` |
+
+**Windows drives (NTFS):** a Mac can read them, but needs extra software to write to them. Reading is enough to browse, rate and upload.
+
+## 4. Tell the tool where to look
+
+```bash
+cp library.config.sample.json library.config.json
+open -e library.config.json
+```
+
+Change `root` to the folder that **contains** `Pictures`, not `Pictures` itself:
+
+| Your photos are in | Set `root` to |
+|---|---|
+| An external drive called MyDrive | `/Volumes/MyDrive` |
+| A folder called PhotoLibrary in your home folder | `~/PhotoLibrary` |
+
+You can change `title` too. Leave the rest as it is.
+
+## 5. Build your library
+
+```bash
+venv/bin/python make_index.py     # lists your photos
+venv/bin/python rate.py           # adds stars, similar photos and review lists
+venv/bin/python library.py        # opens your library in Chrome
+```
+
+`rate.py` can take hours on a large library or a slow drive. If you stop it, run it again and it carries on. You can open the library without it, but there won't be any stars or suggestions.
+
+Leave the Terminal window open while you use the library. Next time, just double-click **Photo Library.command**.
+
+## 6. Review and clean up
+
+| To | Do this |
+|---|---|
+| Browse | **Photos**, **Albums**, or a person or year in the left menu |
+| Mark a photo to remove | Click **Don't want**, or point at it and press **D** |
+| Mark a favourite | Point at it and press **F** |
+| Mark many | Click **Select**, then the photos, then **Don't want** |
+| Choose between similar shots | **Neighbour duplicates**, then **Compare** |
+| Start with the worst | **Weakest photos**, or sort by **Lowest rated first** |
+
+**Marking never moves or deletes a file.** To remove the photos you marked, open **Don't want**, open a photo, click **Show in Finder**, and move it yourself. Moving them all for you is planned.
+
+**Stars only judge how a photo looks.** An old or blurry photo may still matter to you, so look before you remove anything.
+
+## 7. Back up online (optional)
+
+**You can skip this step.** Everything above works without it. If you do, keep a second copy on another drive, because drives fail.
+
+This uploads `Pictures` to your own private storage at Amazon S3. It uses Deep Archive, which is cheap to keep but slow to get back.
+
+| | Rough cost, US East, before tax |
+|---|---|
+| Keeping 500 GB | About $6 a year |
+| Uploading | About $0.05 per 1,000 files, a little more for large videos |
+| Getting files back | Takes 12 to 48 hours, and costs extra to download, often around $0.09 per GB |
+| Deleting early | Each file is charged for at least 180 days |
+
+Prices change, so check [Amazon's S3 prices](https://aws.amazon.com/s3/pricing/) first.
+
+**Set it up once**
+
+1. Create an [AWS account](https://aws.amazon.com/), and turn on two-step sign-in (MFA).
+2. In the S3 console, create a bucket. **Keep "Block all public access" on**, and turn on versioning.
+3. Install the AWS tool: `brew install awscli` (needs [Homebrew](https://brew.sh)).
+4. Sign in with a user that can list and add files in that bucket. Avoid the root user: `aws login --profile photos`
+5. In `library.config.json`, fill in the `s3` part:
+
+```json
+"s3": {"bucket": "your-bucket-name", "region": "us-east-1", "profile": "photos", "storage_class": "DEEP_ARCHIVE"}
+```
+
+**Upload**
+
+```bash
+./upload.sh --dryrun     # lists what would be uploaded
+./upload.sh              # uploads
+```
+
+Keep the Mac awake, plugged in and connected to the drive. If it stops, sign in again if asked and run it again: finished files are skipped. It never deletes anything from your drive or from S3.
+
+**Before you delete photos anywhere else,** check in the S3 console that they're all there. The tool doesn't check this for you yet.
+
+## When you add or move photos
+
+| You | Run |
+|---|---|
+| Added photos | `venv/bin/python make_index.py --force`, then `venv/bin/python rate.py` |
+| Moved, renamed or deleted some in Finder | `python3 follow_moves.py` to see the changes, then `python3 follow_moves.py --go` to save them |
+
+If you did both, run `follow_moves.py --go` first, so moved photos keep their marks.
+
+## If something goes wrong
+
+| You see | Try |
+|---|---|
+| `No Pictures folder in …` | Check `root`. It should be the folder that contains `Pictures` |
+| `… skipped because they aren't in a person/year folder` | Move those files into `Pictures/<person>/<year>/<album>` |
+| An error about `library.config.json` | Do step 4 first |
+| `The Swift tools are missing` | Run `xcode-select --install` |
+| "The library isn't running" in Chrome | Double-click **Photo Library.command** again |
+| The upload asks you to sign in | `aws login --profile photos`, then run `./upload.sh` again |
+| Old `.avi` or `.mts` videos don't play | Chrome can't play them. Use **Show in Finder** |
+
+## Get help
+
+**Would you like help managing your photos, or storing them at a lower cost?** You don't have to set up S3 yourself. [Open a storage help request](https://github.com/arunkumarg/keep-album-in-remote/issues/new?template=storage_help.yml), and say roughly how many photos you have and how many GB.
+
+**Found a problem?** [Report it](https://github.com/arunkumarg/keep-album-in-remote/issues/new/choose).
+
+Issues are public. Don't include photos, names, addresses, passwords or AWS keys.

@@ -20,6 +20,10 @@ Shown with a [demo library](docs/screenshots/README.md). The stars and duplicate
 
 ## Get started
 
+**[Read the user guide](docs/USER-GUIDE.md)** for step-by-step setup. You need a Mac and a drive or folder with your photos. Online backup is optional.
+
+Want help managing your photos, or storing them at a lower cost? [Ask here](https://github.com/arunkumarg/keep-album-in-remote/issues/new?template=storage_help.yml).
+
 The new app is in [`app/`](app): a private photo library that runs on your Mac and opens in Chrome. Start with its [README](app/README.md).
 
 The original shell script, Backup Drive Organizer, is still here and described below.

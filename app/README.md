@@ -36,6 +36,8 @@ macOS 15 or later. The installer lists everything first, shows what's missing, a
 
 The libraries go into a `venv` folder here. Delete that folder to remove them. Built into macOS: Vision (faces, text, quality) and Quick Look (video previews).
 
+**New here? Follow the [user guide](../docs/USER-GUIDE.md).**
+
 ## Try it on sample pictures
 
 ```bash
