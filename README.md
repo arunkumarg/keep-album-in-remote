@@ -44,4 +44,4 @@ The tool is free. Keeping a remote copy is optional, and you choose where:
 
 **Version:** 0.1.0, an early version. See [what changed](CHANGELOG.md).
 
-**License:** [MIT](LICENSE)
+**License:** [MIT](LICENSE). You can use, change and share this tool for free, as long as you keep the copyright notice. It comes without any warranty, so keep a second copy of your photos.
