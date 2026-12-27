@@ -15,6 +15,8 @@ try:
 except ImportError: pass
 
 HERE = os.path.dirname(os.path.abspath(__file__)); KEY = secrets.token_urlsafe(18); LOCK = threading.RLock()
+try: VERSION = open(os.path.join(HERE, "VERSION"), encoding="utf-8").read().strip()
+except OSError: VERSION = ""
 CFG = json.load(open(os.path.join(HERE, "library.config.json"))); X = os.path.expanduser
 ROOT, INDEX, CACHE = X(CFG["root"]), os.path.join(HERE, CFG.get("index", "master-index.csv")), X(CFG["cache"]); PORT = CFG.get("port", 8766)
 MARKS, PICKS = os.path.join(HERE, "marks.json"), os.path.join(HERE, "moment-choices.json"); BIG, FILM = threading.Semaphore(3), threading.Semaphore(1)
@@ -120,7 +122,7 @@ class H(BaseHTTPRequestHandler):
         try:
             if u.path == "/":
                 if self.headers.get("Host") not in (f"127.0.0.1:{PORT}", f"localhost:{PORT}"): return self.out(403, b"")
-                page = open(os.path.join(HERE, "library.html"), encoding="utf-8").read().replace("__KEY__", KEY).replace("__TITLE__", CFG.get("title", "Photo library"))
+                page = open(os.path.join(HERE, "library.html"), encoding="utf-8").read().replace("__KEY__", KEY).replace("__VERSION__", VERSION).replace("__TITLE__", CFG.get("title", "Photo library"))
                 return self.out(200, page.encode(), "text/html; charset=utf-8", extra=[("Referrer-Policy", "no-referrer"), ("X-Frame-Options", "DENY")])
             if not self.ok(q): return self.out(403, {"error": "Open the page again"})
             if u.path == "/api/home":

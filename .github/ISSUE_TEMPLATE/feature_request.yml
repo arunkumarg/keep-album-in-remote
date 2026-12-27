@@ -1,5 +1,5 @@
 name: 💡 Feature Request
-description: Suggest a new feature or enhancement for backup-drive-organizer
+description: Suggest a new feature or enhancement for KeepAlbumInRemote
 title: "[FEATURE] "
 labels: ["enhancement", "needs-triage"]
 body:
@@ -15,7 +15,7 @@ body:
       options:
         - label: I have searched existing issues and this is not a duplicate
           required: true
-        - label: I have read the [feature documentation](https://github.com/yourrepo/backup-drive-organizer/blob/main/FEATURES.md)
+        - label: I have read the [user guide](https://github.com/arunkumarg/keep-album-in-remote/blob/main/docs/USER-GUIDE.md)
           required: true
         - label: This feature would benefit other users, not just my specific use case
           required: true

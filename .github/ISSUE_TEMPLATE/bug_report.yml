@@ -1,5 +1,5 @@
 name: 🐛 Bug Report
-description: Report a bug or issue with the backup-drive-organizer
+description: Report a bug or issue with KeepAlbumInRemote
 title: "[BUG] "
 labels: ["bug", "needs-triage"]
 body:
@@ -15,9 +15,9 @@ body:
       options:
         - label: I have searched existing issues and this is not a duplicate
           required: true
-        - label: I have read the [troubleshooting guide](https://github.com/yourrepo/backup-drive-organizer/blob/main/docs/TROUBLESHOOTING.md)
+        - label: I have read the [user guide](https://github.com/arunkumarg/keep-album-in-remote/blob/main/docs/USER-GUIDE.md)
           required: true
-        - label: I am running the latest version of backup-drive-organizer
+        - label: I am running the latest version of KeepAlbumInRemote
           required: true
 
   - type: textarea
@@ -45,7 +45,7 @@ body:
       description: Step-by-step instructions to reproduce the issue
       placeholder: |
         1. Connect external drive...
-        2. Run backup-drive-organizer...
+        2. Run KeepAlbumInRemote...
         3. Select option...
         4. Error occurs...
     validations:

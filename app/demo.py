@@ -40,7 +40,7 @@ for who, day, album, ids in ALBUMS:
             e = im.getexif(); e[306] = s.strftime("%Y:%m:%d %H:%M:%S"); im.save(B + p, quality=90, exif=e); os.utime(B + p, (s.timestamp(),) * 2); g.append(p)
         if len(g) > 1: truth.append(g)
 os.makedirs(A); json.dump(truth, open(T + "/made-up-duplicates.json", "w"))
-for f in ("library.py", "library.html", "make_index.py", "rate.py", "library.config.sample.json"): shutil.copy2(f"{H}/{f}", A)
+for f in ("library.py", "library.html", "VERSION", "make_index.py", "rate.py", "library.config.sample.json"): shutil.copy2(f"{H}/{f}", A)
 shutil.copytree(H + "/vision", A + "/vision")
 # Sample jobs and totals, so Activity and Summary have something to show
 def job(name, about, share):
