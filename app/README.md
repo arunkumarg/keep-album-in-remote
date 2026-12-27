@@ -36,6 +36,19 @@ macOS 15 or later. The installer lists everything first, shows what's missing, a
 
 The libraries go into a `venv` folder here. Delete that folder to remove them. Built into macOS: Vision (faces, text, quality) and Quick Look (video previews).
 
+**New here? Follow the [user guide](../docs/USER-GUIDE.md).**
+
+## Try it on sample pictures
+
+```bash
+./install.sh
+venv/bin/python demo.py
+```
+
+This downloads about 80 free photos, adds near-identical copies, and opens a demo library with stars and duplicate groups.
+The jobs in Activity and the totals in Summary are samples: nothing is uploaded.
+It never touches your own photos. Delete `~/KeepAlbumDemo` to remove it.
+
 ## Quick start
 
 1. Put your photos in `Pictures/<person>/<year>/<album>/` on your drive.
@@ -45,8 +58,12 @@ The libraries go into a `venv` folder here. Delete that folder to remove them. B
 ```bash
 ./install.sh
 venv/bin/python make_index.py
+venv/bin/python rate.py
 venv/bin/python library.py
 ```
+
+`rate.py` adds the stars, neighbour duplicates and review lists. It needs macOS 15 and the Swift tools (`xcode-select --install`).
+Run it again after adding photos: only new and changed ones are checked.
 
 Your settings, index and marks stay on your computer. The `.gitignore` here keeps them out of Git.
 
@@ -375,8 +392,9 @@ Early version, tested on one large library and a small made-up one. Keep a secon
 |---|---|
 | Browse, search, rate-sort, compare and mark photos (`library.py`) | Moving marked photos to the review folder for you |
 | Build the index (`make_index.py`), follow your own moves (`follow_moves.py`) | Removing exact duplicates and sorting phone backups into person and year folders |
-| Review blurry photos (`blur_review.py`) | One command that runs the `vision/` checks and fills in stars and review lists |
+| Stars, neighbour duplicates and review lists (`rate.py`), and a sample library (`demo.py`) | Adding the foggy face, WhatsApp and video checks in `vision/` to `rate.py` |
+| Review blurry photos (`blur_review.py`) | A second look at weak photos, and web playback for old videos |
 | Upload to your own S3 bucket (`upload.sh`) | Checking the upload file by file |
 
 `sync_check.py` needs a record of earlier phone copies (`synced-files.csv`), and `view.py` needs `albums.csv`; nothing creates these two yet.
-Stars, neighbour duplicates and the review lists stay empty until the checks in [`vision/`](vision) have been run and combined.
+Suggested picks are only a starting point: on 31 made-up groups, `rate.py` found all of them and put the sharpest copy first in 28.

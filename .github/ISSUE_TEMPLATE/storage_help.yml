@@ -1,0 +1,26 @@
+name: Storage or photo help
+description: Ask for help managing your photos or storing them at a lower cost
+title: "[Help]: "
+body:
+  - type: markdown
+    attributes:
+      value: "This page is public. Please don't include photos, names, addresses, passwords or AWS keys."
+  - type: input
+    id: size
+    attributes:
+      label: How much do you have?
+      placeholder: "For example: 40,000 photos, 300 GB"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where are they now?
+      multiple: true
+      options: [External drive, Mac, iPhone, Android phone, Online storage, Somewhere else]
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like help with?
+    validations:
+      required: true

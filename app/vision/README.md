@@ -15,5 +15,5 @@ swiftc -O photo_quality.swift -o photo_quality
 ./photo_quality photos.txt > quality.jsonl
 ```
 
-Read the top of each file before using it. Nothing here combines the results into `ratings.json` or `lists.json` yet; the rules are in
+Read the top of each file before using it. [`rate.py`](../rate.py) runs `photo_quality` and `similar_photos` for you. The others aren't connected yet; the rules are in
 [PHOTO-TOOL-SPEC.md](../PHOTO-TOOL-SPEC.md).

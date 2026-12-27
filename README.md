@@ -16,9 +16,13 @@
 | **Compare** side by side before you choose<br>![A sharp photo beside a blurred copy](docs/screenshots/compare.jpg) | **Full-screen view** with stars, Favourite and Don't want<br>![One photo open full screen](docs/screenshots/photo.jpg) |
 | **Summary** of what was cleaned out<br>![Table of removed files by reason](docs/screenshots/summary.jpg) | **Activity**: progress of background jobs<br>![Progress bars for the S3 backup and photo checks](docs/screenshots/activity.jpg) |
 
-Shown with a [demo library](docs/screenshots/README.md). Stars and duplicate groups come from the photo checks, which still need [manual setup](app/README.md#status).
+Shown with a [demo library](docs/screenshots/README.md). The stars and duplicate groups are real results; the cleaned-out and backup numbers are made up. [Try it yourself on sample pictures](app/README.md#try-it-on-sample-pictures).
 
 ## Get started
+
+**[Read the user guide](docs/USER-GUIDE.md)** for step-by-step setup. You need a Mac and a drive or folder with your photos. Online backup is optional.
+
+Want help managing your photos, or storing them at a lower cost? [Ask here](https://github.com/arunkumarg/keep-album-in-remote/issues/new?template=storage_help.yml).
 
 The new app is in [`app/`](app): a private photo library that runs on your Mac and opens in Chrome. Start with its [README](app/README.md).
 
