@@ -10,5 +10,3 @@ The version changes only when a release is published. `0.x` means early: things 
 - Sample library to try it safely
 - Upload to your own Amazon S3 storage
 - User guide
-
-The retired script in `legacy/` had its own numbers, such as 1.0.1. They have nothing to do with these.

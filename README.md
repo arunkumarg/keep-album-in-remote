@@ -40,7 +40,6 @@ The tool is free. Keeping a remote copy is optional, and you choose where:
 |---|---|
 | [`app/`](app) | The tool: a private photo library that runs on your Mac and opens in Chrome |
 | [`docs/`](docs) | The user guide, hosting prices and screenshots |
-| [`legacy/`](legacy) | The original script, Backup Drive Organizer. It's no longer updated |
 
 **Version:** 0.1.0, an early version. See [what changed](CHANGELOG.md).
 
