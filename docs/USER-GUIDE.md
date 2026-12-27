@@ -185,8 +185,8 @@ If you did both, run `follow_moves.py --go` first, so moved photos keep their ma
 
 ## Get help
 
-**Would you like help managing or storing your photos?** You don't have to set up S3 yourself: your photos can be hosted for you at [3 times Amazon's S3 price](HOSTING.md), for storage, upload and download. [Open a storage help request](https://github.com/arunkumarg/keep-album-in-remote/issues/new?template=storage_help.yml), and say roughly how many photos you have and how many GB.
+**Would you like help managing or storing your photos?** You don't have to set up S3 yourself: your photos can be hosted for you at [3 times Amazon's S3 price](HOSTING.md), for storage, upload and download. Email [arun.swer@gmail.com](mailto:arun.swer@gmail.com), or [open a storage help request](https://github.com/arunkumarg/keep-album-in-remote/issues/new?template=storage_help.yml), and say roughly how many photos you have and how many GB.
 
 **Found a problem?** [Report it](https://github.com/arunkumarg/keep-album-in-remote/issues/new/choose).
 
-Issues are public. Don't include photos, names, addresses, passwords or AWS keys.
+Issues are public, so use email for anything private. Never send passwords or AWS keys.
