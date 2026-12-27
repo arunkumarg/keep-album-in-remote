@@ -11,7 +11,7 @@ KeepAlbumInRemote helps you clean up years of photos, keep the best, and store a
 - [4. Tell the tool where to look](#4-tell-the-tool-where-to-look)
 - [5. Build your library](#5-build-your-library)
 - [6. Review and clean up](#6-review-and-clean-up)
-- [7. Remote location (self-hosted or AWS on-demand)](#7-remote-location-self-hosted-or-aws-on-demand)
+- [7. Remote location (your own AWS account or hosted by the author)](#7-remote-location-your-own-aws-account-or-hosted-by-the-author)
 - [When you add or move photos](#when-you-add-or-move-photos)
 - [If something goes wrong](#if-something-goes-wrong)
 - [Get help](#get-help)
@@ -24,7 +24,7 @@ KeepAlbumInRemote helps you clean up years of photos, keep the best, and store a
 | **Google Chrome** | Shows your library |
 | **A place with your photos** | An external drive, or a folder on your Mac |
 | **A second copy of your photos** | Make one before you start. This is an early version |
-| **An AWS account** | Only for a self-hosted remote location, which is optional |
+| **An AWS account** | Only if you choose your own AWS account as the remote location, which is optional |
 
 ## 1. Install
 
@@ -124,24 +124,29 @@ Leave the Terminal window open while you use the library. Next time, just double
 
 **Stars only judge how a photo looks.** An old or blurry photo may still matter to you, so look before you remove anything.
 
-## 7. Remote location (self-hosted or AWS on-demand)
+## 7. Remote location (your own AWS account or hosted by the author)
 
 A remote location keeps a copy of your clean album away from your Mac and drive. **It's optional:** everything above works without it. If you skip it, keep a second copy on another drive, because drives fail.
 
-| | Self-hosted | AWS on-demand |
+**Choose one:**
+
+1. **Your own AWS account:** you set it up and pay Amazon directly.
+2. **Hosted by the author:** your photos are stored for you, and you pay the author for what you use. For more details, [read about hosting and prices](https://github.com/arunkumarg/keep-album-in-remote/blob/main/docs/HOSTING.md).
+
+| | Your own AWS account | Hosted by the author |
 |---|---|---|
-| **What it is** | Your own Amazon S3 account | Your photos are hosted on Amazon S3 for you |
-| **Who sets it up** | You, with the steps below | Done for you |
+| **Where photos are kept** | Amazon S3, in your account | Amazon S3, in the author's account |
+| **Who sets it up** | You, with the steps below | The author |
 | **What you pay** | Amazon's price, straight to Amazon | [3 times Amazon's price](HOSTING.md), for what you store, upload and download |
-| **Start here** | [Set up self-hosted](#set-up-self-hosted) | [Ask for AWS on-demand](#ask-for-aws-on-demand) |
+| **Start here** | [Set up your own AWS account](#set-up-your-own-aws-account) | [Ask the author to host](#ask-the-author-to-host) |
 
 Both use S3 Deep Archive, which is cheap to keep but slow to get back.
 
-### Ask for AWS on-demand
+### Ask the author to host
 
 See the [prices](HOSTING.md), then [get in touch](#get-help). You'll get an estimate, and nothing is uploaded or charged until you've agreed to it.
 
-### Set up self-hosted
+### Set up your own AWS account
 
 This uploads `Pictures` to a private bucket in your own AWS account.
 
@@ -200,7 +205,7 @@ If you did both, run `follow_moves.py --go` first, so moved photos keep their ma
 
 ## Get help
 
-**Would you like help managing or storing your photos?** You don't have to set up S3 yourself: your photos can be hosted for you at [3 times Amazon's S3 price](HOSTING.md), for storage, upload and download. Email [arun.swer@gmail.com](mailto:arun.swer@gmail.com), or [open a storage help request](https://github.com/arunkumarg/keep-album-in-remote/issues/new?template=storage_help.yml), and say roughly how many photos you have and how many GB.
+**Would you like help managing or storing your photos?** You don't have to set up S3 yourself: the author can host your photos at [3 times Amazon's S3 price](HOSTING.md), for storage, upload and download. Email [arun.swer@gmail.com](mailto:arun.swer@gmail.com), or [open a storage help request](https://github.com/arunkumarg/keep-album-in-remote/issues/new?template=storage_help.yml), and say roughly how many photos you have and how many GB.
 
 **Found a problem?** [Report it](https://github.com/arunkumarg/keep-album-in-remote/issues/new/choose).
 

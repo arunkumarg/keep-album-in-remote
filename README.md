@@ -4,7 +4,7 @@
 
 1. **Clean:** find duplicates, blurry shots and junk.
 2. **Keep:** choose the best memories, sorted by person and year.
-3. **Remote:** store a private copy in your own S3 bucket.
+3. **Remote:** store a private copy in your own AWS account, or have the author host it.
 
 ![The photo library: a menu on the left, photos by month, stars and Don't want buttons](docs/screenshots/library.jpg)
 
@@ -20,9 +20,17 @@ Shown with a [demo library](docs/screenshots/README.md). The stars and duplicate
 
 ## Get started
 
-**[Read the user guide](docs/USER-GUIDE.md)** for step-by-step setup. You need a Mac and a drive or folder with your photos. A remote location is optional: self-hosted, or AWS on-demand.
+**[Read the user guide](docs/USER-GUIDE.md)** for step-by-step setup. You need a Mac and a drive or folder with your photos.
 
-The tool is free, and you can use your own S3 storage. If you'd rather have your photos hosted for you, see the [AWS on-demand prices](docs/HOSTING.md).
+### Choose a remote location
+
+The tool is free. Keeping a remote copy is optional, and you choose where:
+
+| | Your own AWS account | Hosted by the author |
+|---|---|---|
+| **Set up by** | You | The author |
+| **You pay** | Amazon's price, straight to Amazon | 3 times Amazon's price, for what you store, upload and download |
+| **Next step** | [Follow the guide](docs/USER-GUIDE.md#set-up-your-own-aws-account) | [Read the details and prices](docs/HOSTING.md) |
 
 **Questions or help:** [arun.swer@gmail.com](mailto:arun.swer@gmail.com)
 

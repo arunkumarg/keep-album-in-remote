@@ -4,7 +4,7 @@
 
 1. **Clean:** remove duplicates, blurry shots and junk.
 2. **Keep:** choose the best memories, sorted by person and year.
-3. **Remote:** store a private copy in your own S3 bucket, and check it.
+3. **Remote:** store a private copy in your own AWS account, or have the author host it.
 
 This page explains every rule with an example.
 
