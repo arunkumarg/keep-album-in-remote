@@ -89,7 +89,7 @@ body:
     id: currently-detected
     attributes:
       label: Current Detection Status
-      description: How does backup-drive-organizer currently handle these files?
+      description: How does KeepAlbumInRemote currently handle these files?
       options:
         - Correctly detects as camera files
         - Incorrectly detects as downloaded files

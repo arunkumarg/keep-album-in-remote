@@ -34,101 +34,14 @@ The tool is free. Keeping a remote copy is optional, and you choose where:
 
 **Questions or help:** [arun.swer@gmail.com](mailto:arun.swer@gmail.com)
 
-The new app is in [`app/`](app): a private photo library that runs on your Mac and opens in Chrome. Start with its [README](app/README.md).
+## What's in this repo
 
-The original shell script, Backup Drive Organizer, is still here and described below.
+| Folder | What it is |
+|---|---|
+| [`app/`](app) | The tool: a private photo library that runs on your Mac and opens in Chrome |
+| [`docs/`](docs) | The user guide, hosting prices and screenshots |
+| [`legacy/`](legacy) | The original script, Backup Drive Organizer. It's no longer updated |
 
----
+**Version:** 0.1.0, an early version. See [what changed](CHANGELOG.md).
 
-# Backup Drive Organizer v1.0.1
-
-Smart organization tool for external backup drives, specifically designed for iPhone/Android backup management.
-
-## Features
-
-- Organize iPhone/Android photos and videos by date
-- Sync S3 to local
-- Progress tracking for large file operations
-- Sync external to local
-- Smart file type detection and categorization
-- Organize media files
-- Duplicate detection and handling
-- Copy files between drives
-- Separate camera captures from downloaded/WhatsApp files
-- System information
-- Handle 2TB+ external drives efficiently
-- Remove duplicate files
-
-## Installation
-
-```bash
-# Download and make executable
-curl -O https://raw.githubusercontent.com/username/backup-drive-organizer/main/backup-drive-organizer
-chmod +x backup-drive-organizer
-
-# Or use the installer
-./install.sh
-```
-
-## Usage
-
-```bash
-./backup-drive-organizer
-```
-
-The tool provides an interactive menu with the following options:
-
-1. Organize iPhone/Android photos and videos by date
-2. Sync S3 to local
-3. Progress tracking for large file operations
-4. Sync external to local
-5. Smart file type detection and categorization
-6. Organize media files
-7. Duplicate detection and handling
-8. Copy files between drives
-9. Separate camera captures from downloaded/WhatsApp files
-10. System information
-11. Handle 2TB+ external drives efficiently
-12. Remove duplicate files
-
-## Requirements
-
-- macOS system
-- rsync (usually pre-installed)
-- exiftool (optional, for better date detection): `brew install exiftool`
-
-## File Organization Patterns
-
-### iPhone Camera Files
-- IMG_1234.jpg, MOV_5678.mp4
-- PANO_9012.jpg, BURST*.*
-- Live*.*, Portrait*.*
-
-### Android Camera Files
-- IMG_20240101_123456.jpg
-- VID_20240101_123456.mp4
-- MVIMG_*.*, Screenshot_*.*
-
-### Downloaded/WhatsApp Files
-- WhatsApp Image/Video patterns
-- Random filenames from downloads
-- Files with irregular naming patterns
-
-## Version History
-
-See [CHANGELOG.md](CHANGELOG.md) for detailed version history.
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make changes following the enhancement sequence guide
-4. Run validation: `./.claude/skills/backup-enhancement-skill.sh validate`
-5. Submit a pull request
-
-## License
-
-MIT License - see LICENSE file for details.
-
----
-*Generated automatically by backup-automator v1.0.1 on 2026-06-24*
+**License:** [MIT](LICENSE)
