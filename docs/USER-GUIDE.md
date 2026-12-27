@@ -2,7 +2,7 @@
 
 KeepAlbumInRemote helps you clean up years of photos, keep the best, and store a copy safely. It runs on your Mac and opens in Chrome.
 
-**In short:** put your photos on a drive or in a folder, run four commands, and review them in your browser. Online backup is optional.
+**In short:** put your photos on a drive or in a folder, run four commands, and review them in your browser. A remote location is optional.
 
 - [What you need](#what-you-need)
 - [1. Install](#1-install)
@@ -11,7 +11,7 @@ KeepAlbumInRemote helps you clean up years of photos, keep the best, and store a
 - [4. Tell the tool where to look](#4-tell-the-tool-where-to-look)
 - [5. Build your library](#5-build-your-library)
 - [6. Review and clean up](#6-review-and-clean-up)
-- [7. Back up online (optional)](#7-back-up-online-optional)
+- [7. Remote location (self-hosted or AWS on-demand)](#7-remote-location-self-hosted-or-aws-on-demand)
 - [When you add or move photos](#when-you-add-or-move-photos)
 - [If something goes wrong](#if-something-goes-wrong)
 - [Get help](#get-help)
@@ -24,7 +24,7 @@ KeepAlbumInRemote helps you clean up years of photos, keep the best, and store a
 | **Google Chrome** | Shows your library |
 | **A place with your photos** | An external drive, or a folder on your Mac |
 | **A second copy of your photos** | Make one before you start. This is an early version |
-| **An AWS account** | Only for the optional online backup |
+| **An AWS account** | Only for a self-hosted remote location, which is optional |
 
 ## 1. Install
 
@@ -124,13 +124,28 @@ Leave the Terminal window open while you use the library. Next time, just double
 
 **Stars only judge how a photo looks.** An old or blurry photo may still matter to you, so look before you remove anything.
 
-## 7. Back up online (optional)
+## 7. Remote location (self-hosted or AWS on-demand)
 
-**You can skip this step.** Everything above works without it. If you do, keep a second copy on another drive, because drives fail.
+A remote location keeps a copy of your clean album away from your Mac and drive. **It's optional:** everything above works without it. If you skip it, keep a second copy on another drive, because drives fail.
 
-This uploads `Pictures` to your own private storage at Amazon S3. It uses Deep Archive, which is cheap to keep but slow to get back.
+| | Self-hosted | AWS on-demand |
+|---|---|---|
+| **What it is** | Your own Amazon S3 account | Your photos are hosted on Amazon S3 for you |
+| **Who sets it up** | You, with the steps below | Done for you |
+| **What you pay** | Amazon's price, straight to Amazon | [3 times Amazon's price](HOSTING.md), for what you store, upload and download |
+| **Start here** | [Set up self-hosted](#set-up-self-hosted) | [Ask for AWS on-demand](#ask-for-aws-on-demand) |
 
-| | Rough cost, US East, before tax |
+Both use S3 Deep Archive, which is cheap to keep but slow to get back.
+
+### Ask for AWS on-demand
+
+See the [prices](HOSTING.md), then [get in touch](#get-help). You'll get an estimate, and nothing is uploaded or charged until you've agreed to it.
+
+### Set up self-hosted
+
+This uploads `Pictures` to a private bucket in your own AWS account.
+
+| | Rough cost, paid to Amazon, US East, before tax |
 |---|---|
 | Keeping 500 GB | About $6 a year |
 | Uploading | About $0.05 per 1,000 files, a little more for large videos |

@@ -20,9 +20,9 @@ Shown with a [demo library](docs/screenshots/README.md). The stars and duplicate
 
 ## Get started
 
-**[Read the user guide](docs/USER-GUIDE.md)** for step-by-step setup. You need a Mac and a drive or folder with your photos. Online backup is optional.
+**[Read the user guide](docs/USER-GUIDE.md)** for step-by-step setup. You need a Mac and a drive or folder with your photos. A remote location is optional: self-hosted, or AWS on-demand.
 
-The tool is free, and you can use your own S3 storage. If you'd rather have your photos hosted for you, see the [hosted storage prices](docs/HOSTING.md).
+The tool is free, and you can use your own S3 storage. If you'd rather have your photos hosted for you, see the [AWS on-demand prices](docs/HOSTING.md).
 
 **Questions or help:** [arun.swer@gmail.com](mailto:arun.swer@gmail.com)
 

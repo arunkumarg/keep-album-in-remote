@@ -1,8 +1,8 @@
-# Hosted storage prices
+# AWS on-demand prices
 
-**You don't need this to use the tool.** It's free, and you can [set up your own S3 storage](USER-GUIDE.md#7-back-up-online-optional) and pay Amazon directly.
+**You don't need this to use the tool.** It's free, and you can [set up a self-hosted remote location](USER-GUIDE.md#set-up-self-hosted) in your own S3 account and pay Amazon directly.
 
-If you'd rather not, you can ask for your photos to be hosted for you. The price is **3 times Amazon's S3 price in US East** for storage, upload and download.
+If you'd rather not, choose **AWS on-demand**: your photos are hosted for you, and you pay for what you use. The price is **3 times Amazon's S3 price in US East** for storage, upload and download.
 
 <!-- prices: made by tools/hosting_prices.py, don't edit by hand | transfer=0.09 storage=0.00099 upload=0.00005 bulk=0.0025 standard=0.02 -->
 | | Amazon's price | Hosted price (3x) |
