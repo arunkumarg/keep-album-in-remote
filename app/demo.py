@@ -5,8 +5,9 @@
   To remove it, delete the ~/KeepAlbumDemo folder.
 
 Downloads about 80 free Unsplash photos through picsum.photos (about 10 MB), then adds near-identical, slightly
-blurred and dark copies, so there is something to clean up. Names, albums and dates are made up."""
-import concurrent.futures as F, datetime as D, io, json, os, random, shutil, subprocess, sys, urllib.request as U
+blurred and dark copies, so there is something to clean up. Names, albums, dates,
+jobs and clean-up totals are made up."""
+import concurrent.futures as F, datetime as D, io, json, os, random, shutil, subprocess, sys, time, urllib.request as U
 from PIL import Image, ImageEnhance, ImageFilter
 H = os.path.dirname(os.path.abspath(__file__)); T = os.path.expanduser("~/KeepAlbumDemo") if len(sys.argv) < 2 or sys.argv[1].startswith("-") else os.path.abspath(sys.argv[1]); A, B = T + "/app", T + "/drive/"
 if os.path.exists(T): sys.exit(f"{T} already exists. Delete it first to start again, or open it with: {sys.executable} {A}/library.py")
@@ -41,7 +42,18 @@ for who, day, album, ids in ALBUMS:
 os.makedirs(A); json.dump(truth, open(T + "/made-up-duplicates.json", "w"))
 for f in ("library.py", "library.html", "make_index.py", "rate.py", "library.config.sample.json"): shutil.copy2(f"{H}/{f}", A)
 shutil.copytree(H + "/vision", A + "/vision")
-c = json.load(open(A + "/library.config.sample.json")); c.update(title="Demo library", root=T + "/drive", cache=T + "/cache", review=T + "/review", port=8767); json.dump(c, open(A + "/library.config.json", "w"), indent=2)
+# Sample jobs and totals, so Activity and Summary have something to show
+def job(name, about, share):
+    f = f"{T}/jobs/{name}"; os.makedirs(T + "/jobs", exist_ok=True); N = n - 1200; j = dict(name=name, about=about, done=f + ".done", total=f + ".all")
+    for k, v in (("done", int(N * share)), ("total", N)): open(j[k], "w").write("sample\n" * v)
+    if share < 1: os.utime(j["done"], (time.time() + 864000,) * 2)  # keeps the sample job showing as running
+    return j
+JOBS = [job("S3 backup", "Uploads Pictures to your private S3 bucket. Only reads the drive.", .63), job("Quality rating", "Rates every photo from its preview. Only reads.", 1), job("Foggy face check", "Finds faces lost in light. Only reads.", 1)]
+JOBS[0].update(link="https://s3.console.aws.amazon.com/", link_text="Open in S3")
+gone = lambda folder, name, photos, videos, gb: dict(folder=folder, name=name, photos=photos, videos=videos, other=0, bytes=int(gb * 2**30), here=photos + videos)
+json.dump(dict(since=f"1 December {Y-1}", counted=f"{Y-1}-12-27 21:00", done=[["Phone files backed up and checked", str(n - 1200)], ["Files moved to the correct year", "14"], ["WhatsApp files given clear, dated names", "22"]],
+    removed=[gone("Duplicates", "Exact duplicates", 38, 0, .29), gone("Dont-want", "Marked \"Don't want\" in the library", 9, 0, .07), gone("Blurry", "Blurry, dark or blank", 6, 0, .04), gone("Web-images", "Memes, screenshots and web images", 4, 0, .01), gone("Short-videos", "Very short videos", 0, 3, .02)]), open(A + "/cleanup-summary.json", "w"))
+c = json.load(open(A + "/library.config.sample.json")); c.update(title="Demo library", root=T + "/drive", cache=T + "/cache", review=T + "/review", port=8767, jobs=JOBS); json.dump(c, open(A + "/library.config.json", "w"), indent=2)
 for s in ("make_index.py", "rate.py"):
     if subprocess.run([sys.executable, f"{A}/{s}"]).returncode: print(f"{s} didn't finish. The library still opens, without what it adds.")
 if "--no-open" not in sys.argv: os.execv(sys.executable, [sys.executable, A + "/library.py"])

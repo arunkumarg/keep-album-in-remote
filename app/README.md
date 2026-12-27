@@ -44,6 +44,7 @@ venv/bin/python demo.py
 ```
 
 This downloads about 80 free photos, adds near-identical copies, and opens a demo library with stars and duplicate groups.
+The jobs in Activity and the totals in Summary are samples: nothing is uploaded.
 It never touches your own photos. Delete `~/KeepAlbumDemo` to remove it.
 
 ## Quick start
