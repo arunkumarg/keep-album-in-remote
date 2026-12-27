@@ -69,4 +69,4 @@ None was kept. The script's last number was 1.0.1.
 
 ## License
 
-MIT License - see [LICENSE](../LICENSE).
+MIT License - see [LICENSE](LICENSE).
