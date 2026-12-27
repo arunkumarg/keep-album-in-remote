@@ -6,6 +6,20 @@
 2. **Keep:** choose the best memories, sorted by person and year.
 3. **Remote:** store a private copy in your own S3 bucket.
 
+![The photo library: a menu on the left, photos by month, stars and Don't want buttons](docs/screenshots/library.jpg)
+
+## See it
+
+| | |
+|---|---|
+| **Albums** by person and year<br>![Albums page with cover photos](docs/screenshots/albums.jpg) | **Neighbour duplicates**: near-identical shots, best one suggested<br>![Groups of similar photos marked Keep or Drop](docs/screenshots/duplicates.jpg) |
+| **Compare** side by side before you choose<br>![A sharp photo beside a blurred copy](docs/screenshots/compare.jpg) | **Full-screen view** with stars, Favourite and Don't want<br>![One photo open full screen](docs/screenshots/photo.jpg) |
+| **Summary** of what was cleaned out<br>![Table of removed files by reason](docs/screenshots/summary.jpg) | **Activity**: progress of background jobs<br>![Progress bars for the S3 backup and photo checks](docs/screenshots/activity.jpg) |
+
+Shown with a [demo library](docs/screenshots/README.md). Stars and duplicate groups come from the photo checks, which still need [manual setup](app/README.md#status).
+
+## Get started
+
 The new app is in [`app/`](app): a private photo library that runs on your Mac and opens in Chrome. Start with its [README](app/README.md).
 
 The original shell script, Backup Drive Organizer, is still here and described below.
