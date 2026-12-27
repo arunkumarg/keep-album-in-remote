@@ -1,10 +1,10 @@
 name: Storage or photo help
-description: Ask for help managing your photos or storing them at a lower cost
+description: Ask for help managing your photos, or to have them hosted for you
 title: "[Help]: "
 body:
   - type: markdown
     attributes:
-      value: "This page is public. Please don't include photos, names, addresses, passwords or AWS keys."
+      value: "This page is public. Please don't include photos, names, addresses, passwords or AWS keys. Hosting costs 3 times Amazon's S3 price, downloads included: https://github.com/arunkumarg/keep-album-in-remote/blob/main/docs/HOSTING.md"
   - type: input
     id: size
     attributes:
@@ -18,6 +18,13 @@ body:
       label: Where are they now?
       multiple: true
       options: [External drive, Mac, iPhone, Android phone, Online storage, Somewhere else]
+  - type: dropdown
+    id: storage
+    attributes:
+      label: Which storage would you like?
+      options: [My own S3 account, Hosted for me, Not sure yet]
+    validations:
+      required: true
   - type: textarea
     id: need
     attributes:
