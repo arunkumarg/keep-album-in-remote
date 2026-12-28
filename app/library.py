@@ -85,6 +85,16 @@ def slides(q, today=None):
     kind = lambda x: "video" if x["v"] else "gif" if x["n"].lower().endswith((".gif", ".webp")) else "photo"
     return dict(total=len(R), items=[dict(id=x["id"], kind=kind(x), album=x["a"].split("/")[-1], who=x["w"], date="" if x["s"] == "last modified" else x["d"][:10], year=x["y"]) for x in S])
 
+MUSIC = os.path.join(HERE, "assets", "music")
+def songs():
+    """The slideshow's music: one folder per album inside assets/music."""
+    S = {}
+    for b in sorted(os.listdir(MUSIC)) if os.path.isdir(MUSIC) else []:
+        d = os.path.join(MUSIC, b)
+        for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if not f.startswith(".") and f.lower().endswith((".mp3", ".m4a", ".ogg")): p = os.path.join(d, f); S[tid(p)] = dict(p=p, b=text(b), n=text(os.path.splitext(f)[0]))
+    return S
+
 def small(x):
     """A preview for the grid. Uses one that exists, otherwise makes and keeps it."""
     p = D["prev"].get(x["p"])
@@ -124,7 +134,7 @@ class H(BaseHTTPRequestHandler):
         n = os.path.getsize(path); m = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range", "")); a, b = 0, n - 1
         if m and (m[1] or m[2]): a, b = (int(m[1]), min(int(m[2] or n - 1), n - 1)) if m[1] else (max(0, n - int(m[2])), n - 1)
         if a > b: return self.out(416, b"", extra=[("Content-Range", f"bytes */{n}")])
-        self.send_response(206 if m else 200); kind = "video/mp4" if path.lower().endswith((".mov", ".mp4", ".m4v")) else mimetypes.guess_type(path)[0] or "application/octet-stream"
+        self.send_response(206 if m else 200); kind = "video/mp4" if path.lower().endswith((".mov", ".mp4", ".m4v")) else "audio/mp4" if path.lower().endswith(".m4a") else mimetypes.guess_type(path)[0] or "application/octet-stream"
         for k, v in (("Content-Type", kind), ("Accept-Ranges", "bytes"), ("Content-Length", str(b - a + 1)), ("Content-Range", f"bytes {a}-{b}/{n}")):
             if m or k != "Content-Range": self.send_header(k, v)
         self.end_headers()
@@ -153,6 +163,12 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/items":
                 R = pick(q); o = max(0, int(q["at"][0])); return self.out(200, [slim(x) for x in R[o:o + min(400, int(q["n"][0]))]])
             if u.path == "/api/slides": return self.out(200, slides(q))
+            if u.path == "/api/music": return self.out(200, list(collections.Counter(v["b"] for v in songs().values()).items()))
+            if u.path == "/api/songs":
+                b = q.get("b", [""])[0]; S = [[k, v["n"]] for k, v in songs().items() if not b or v["b"] == b]
+                random.shuffle(S); return self.out(200, S)
+            if u.path.startswith("/song/"):
+                v = songs().get(u.path[6:]); return self.film(v["p"]) if v else self.out(404, b"")
             if u.path == "/api/albums":
                 G = collections.OrderedDict()
                 for x in pick(q):
