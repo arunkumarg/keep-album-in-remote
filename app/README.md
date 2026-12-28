@@ -97,9 +97,9 @@ Double-click **Photo Library.command**, or run `venv/bin/python library.py`. Set
 
 Open a person, year, album, search or list, then press **Slideshow**. It plays only what is open and always leaves out anything marked "Don't want" (unless that is what you opened). You can limit it by star rating or to this week in past years, and leave out papers, screenshots and WhatsApp. Videos play with sound and move on after 60 seconds.
 
-**Music:** choose one album or all of them, shuffled. Run `python3 get_music.py` once to download three albums (24 instrumentals by Kevin MacLeod, CC BY 4.0, about 200 MB) into `assets/music`. Each folder there is an album, so you can add your own. The music fades out for a video and comes back after it, or you can keep it on and play videos silently.
+**Music:** choose one album or all of them, shuffled. Run `python3 get_music.py` once to download three albums (24 instrumentals by Kevin MacLeod, CC BY 4.0, about 200 MB) into `assets/music`. Each folder there is an album, so you can add your own. Every song is brought to the same loudness. The music fades out for a video and comes back after it, or you can keep it on and play videos silently.
 
-Keys: Space pauses, arrows go back and forward, M sound, N next song, C caption, F full screen, Esc closes. It never changes your marks.
+Keys: Space pauses, arrows go back and forward, up and down change the music volume, M sound, N next song, C caption, F full screen, Esc closes. It never changes your marks.
 
 ## Before and after
 
