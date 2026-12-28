@@ -85,15 +85,17 @@ def slides(q, today=None):
     kind = lambda x: "video" if x["v"] else "gif" if x["n"].lower().endswith((".gif", ".webp")) else "photo"
     return dict(total=len(R), items=[dict(id=x["id"], kind=kind(x), album=x["a"].split("/")[-1], who=x["w"], date="" if x["s"] == "last modified" else x["d"][:10], year=x["y"]) for x in S])
 
-MUSIC = os.path.join(HERE, "assets", "music")
+MUSIC = [os.path.join(HERE, "music-small"), os.path.join(HERE, "assets", "music")]  # the later folder wins
 def songs():
-    """The slideshow's music: one folder per album inside assets/music."""
+    """The slideshow's music, one folder per album: your songs in assets/music, or the small copy of any song that isn't there."""
     S = {}
-    for b in sorted(os.listdir(MUSIC)) if os.path.isdir(MUSIC) else []:
-        d = os.path.join(MUSIC, b)
-        for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
-            if not f.startswith(".") and f.lower().endswith((".mp3", ".m4a", ".ogg")): p = os.path.join(d, f); S[tid(p)] = dict(p=p, b=text(b), n=text(os.path.splitext(f)[0]))
-    return S
+    for m in MUSIC:
+        for b in sorted(os.listdir(m)) if os.path.isdir(m) else []:
+            d = os.path.join(m, b)
+            for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+                n, e = os.path.splitext(f)
+                if not f.startswith(".") and e.lower() in (".mp3", ".m4a", ".ogg"): S[(b, n)] = dict(p=os.path.join(d, f), b=text(b), n=text(n))
+    return {tid(v["p"]): v for _, v in sorted(S.items())}
 
 def small(x):
     """A preview for the grid. Uses one that exists, otherwise makes and keeps it."""

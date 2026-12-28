@@ -41,7 +41,7 @@ for who, day, album, ids in ALBUMS:
         if len(g) > 1: truth.append(g)
 os.makedirs(A); json.dump(truth, open(T + "/made-up-duplicates.json", "w"))
 for f in ("library.py", "library.html", "VERSION", "make_index.py", "rate.py", "library.config.sample.json"): shutil.copy2(f"{H}/{f}", A)
-shutil.copytree(H + "/vision", A + "/vision")
+shutil.copytree(H + "/vision", A + "/vision"); shutil.copytree(H + "/music-small", A + "/music-small")
 # Sample jobs and totals, so Activity and Summary have something to show
 def job(name, about, share):
     f = f"{T}/jobs/{name}"; os.makedirs(T + "/jobs", exist_ok=True); N = n - 1200; j = dict(name=name, about=about, done=f + ".done", total=f + ".all")
