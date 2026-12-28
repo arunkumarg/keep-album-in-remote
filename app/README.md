@@ -355,6 +355,11 @@ view.py   ready at http://127.0.0.1:8765
 | 39 copies failed because of a hidden system marker | Copy contents and dates only |
 | Two jobs at once made the drive up to four times slower | One job at a time on a hard disk |
 | The first review page had no "select all" | Every list has one |
+| Renaming a file on a Windows-format drive failed, and the file vanished | Give a file its new name first, and drop the old name only after that worked |
+| The move stopped halfway | Compare every file with the index before carrying on |
+| 860 albums in one long list were hard to check | Small cards, years on the left, and everyday folders hidden until you ask |
+| Albums were organized after uploading, so S3 had the old folder names | Organize first, then upload. S3 can't rename |
+| One trip was split over several folders, one for each photographer | Suggest combining albums whose names start the same way |
 
 ## 15. Backup and clearing the phone
 
@@ -409,7 +414,7 @@ Early version, tested on one large library and a small made-up one. Keep a secon
 | Ready to use | Still to build |
 |---|---|
 | Browse, search, rate-sort, compare and mark photos (`library.py`) | Moving marked photos to the review folder for you |
-| Build the index (`make_index.py`), follow your own moves (`follow_moves.py`), turn backup folders into albums (`organize.py`) | Removing exact duplicates and putting backups into person and year folders |
+| Build the index (`make_index.py`), follow your own moves (`follow_moves.py`), turn backup folders into albums (`organize.py`, `review_albums.py`), check the S3 copy (`s3_check.py`) | Removing exact duplicates and putting backups into person and year folders |
 | Stars, neighbour duplicates and review lists (`rate.py`), and a sample library (`demo.py`) | Adding the foggy face, WhatsApp and video checks in `vision/` to `rate.py` |
 | Review blurry photos (`blur_review.py`) | A second look at weak photos, and web playback for old videos |
 | Upload to your own S3 bucket (`upload.sh`) | Checking the upload file by file |
