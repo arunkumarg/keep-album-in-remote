@@ -11,7 +11,6 @@ import os, sys, urllib.parse, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "assets", "music")
 FROM = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
 ALBUMS = {
-    "Calm piano": ["Fresh Air", "Reawakening", "Avec Soin", "Gymnopedie No. 1", "Friday Morning", "There is Romance", "Eternal Hope", "White"],
     "Warm acoustic": ["Morning", "Evening", "Almost Bliss", "Windswept", "Cattails", "Clear Air", "Enchanted Journey", "Canon in D for Two Harps"],
     "Happy days": ["Carefree", "Life of Riley", "Fretless", "Carpe Diem", "Simple Duet", "Dream Culture", "Glitter Blast", "Pepper's Theme"],
 }
