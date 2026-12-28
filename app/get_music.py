@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Download the slideshow's background music into assets/music, with credits. Run once; files already there are kept.
+You don't need this for music: smaller copies are in music-small, and are used for any song that isn't downloaded.
 
-  python3 get_music.py            download
+  python3 get_music.py            download the full-quality songs
   python3 get_music.py --check    only show the sizes
 
 All tracks are by Kevin MacLeod (incompetech.com), under Creative Commons Attribution 4.0.
 """
-import os, sys, urllib.parse, urllib.request
+import http.client, os, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "assets", "music")
 FROM = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
@@ -40,4 +41,6 @@ def main():
         os.makedirs(OUT, exist_ok=True)
         with open(os.path.join(OUT, "CREDITS.md"), "w") as h: h.write("\n".join(credits))
 
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    try: main()
+    except (OSError, http.client.HTTPException) as e: sys.exit(f"Couldn't download the songs ({e}). The slideshow still has music: it uses the smaller copies in music-small. Run this again later for full quality.")
