@@ -7,6 +7,7 @@ The version changes only when a release is published. `0.x` means early: things 
 - Photo library in Chrome, with albums, search, favourites and "Don't want" marks
 - Star ratings, similar photos and review lists in one command
 - Side-by-side compare
+- Slideshow of whatever is open: a person, year, album, search or list, with your own music
 - Sample library to try it safely
 - Upload to your own Amazon S3 storage
 - User guide
