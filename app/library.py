@@ -6,7 +6,7 @@
 
 Runs only on this computer. It never changes, moves or deletes a photo; your marks are saved in marks.json.
 """
-import bisect, collections, csv, hashlib, io, json, mimetypes, os, re, secrets, subprocess, sys, tempfile, threading, time
+import bisect, collections, csv, datetime, hashlib, io, json, mimetypes, os, random, re, secrets, subprocess, sys, tempfile, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 from PIL import Image, ImageOps
@@ -67,6 +67,23 @@ def pick(q):
         return R
 
 slim = lambda x: [x["id"], int(x["v"]), x["d"], x["n"], marks.get(x["p"], ""), x["r"]]
+
+def slides(q, today=None):
+    """What a slideshow plays: the photos that are open in the library, minus anything marked Don't want."""
+    g = lambda k: q.get(k, [""])[0]; R = pick(q); today = today or datetime.date.today()
+    if not g("m"): R = [x for x in R if marks.get(x["p"]) != "remove"]
+    if g("kind"): R = [x for x in R if x["v"] == (g("kind") == "video")]
+    if g("stars"): R = [x for x in R if x["r"] is not None and x["r"] >= float(g("stars"))]
+    if g("clean") and not (g("a") or g("l") or g("m") or g("q")):  # something opened on purpose is played as it is
+        papers = {x["id"] for x in D["lists"].get("Papers and objects", [])}
+        R = [x for x in R if x["id"] not in papers and not re.search("screenshot|whatsapp", x["q"])]
+    if g("week"):
+        near = {(today + datetime.timedelta(n)).strftime("%m-%d") for n in range(-3, 4)}
+        R = [x for x in R if x["d"][5:10] in near and x["d"][:4] < str(today.year) and x["s"] != "last modified"]
+    n, at = max(0, min(500, int(g("n") or 0))), max(0, int(g("at") or 0))
+    S = random.sample(R, min(n, len(R))) if g("shuffle") else R[at:at + n]
+    kind = lambda x: "video" if x["v"] else "gif" if x["n"].lower().endswith((".gif", ".webp")) else "photo"
+    return dict(total=len(R), items=[dict(id=x["id"], kind=kind(x), album=x["a"].split("/")[-1], who=x["w"], date="" if x["s"] == "last modified" else x["d"][:10], year=x["y"]) for x in S])
 
 def small(x):
     """A preview for the grid. Uses one that exists, otherwise makes and keeps it."""
@@ -135,6 +152,7 @@ class H(BaseHTTPRequestHandler):
                 return self.out(200, dict(total=len(R), months=list(M.items())))
             if u.path == "/api/items":
                 R = pick(q); o = max(0, int(q["at"][0])); return self.out(200, [slim(x) for x in R[o:o + min(400, int(q["n"][0]))]])
+            if u.path == "/api/slides": return self.out(200, slides(q))
             if u.path == "/api/albums":
                 G = collections.OrderedDict()
                 for x in pick(q):

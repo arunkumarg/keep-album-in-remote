@@ -93,6 +93,12 @@ Double-click **Photo Library.command**, or run `venv/bin/python library.py`. Set
 
 *Don't want* only marks a photo, in `marks.json`. Nothing is moved or deleted.
 
+### Slideshow
+
+Open a person, year, album, search or list, then press **Slideshow**. It plays only what is open and always leaves out anything marked "Don't want" (unless that is what you opened). You can limit it by star rating or to this week in past years, and leave out papers, screenshots and WhatsApp. Videos play with sound and move on after 60 seconds.
+
+Keys: Space pauses, arrows go back and forward, M sound, C caption, F full screen, Esc closes. It never changes your marks.
+
 ## Before and after
 
 ```
