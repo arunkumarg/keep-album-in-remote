@@ -28,10 +28,10 @@ def rows():
     if not os.path.exists(IDX): sys.exit("Build the index first: make_index.py")
     return [r for r in csv.DictReader(open(IDX, **E)) if r["current_path"].startswith("Pictures/") and len(r["current_path"].split("/")) > 3 and re.fullmatch(r"\d{4}", r["year"])]
 stem = lambda p: (os.path.dirname(p), re.sub(r"^IMG_E(?=\d)", "IMG_", os.path.splitext(os.path.basename(p))[0]))
-FINE = re.compile(r"^(\d{4}-\d\d .+|WhatsApp|Screenshots)$")   # names this tool gives: never changed again
+FINE = re.compile(r"^(\d{4}-\d\d .+|WhatsApp|Screenshots|Undated)$")   # names this tool gives: never changed again
 def isbox(top): return not FINE.match(top) and ( top.lower() in MORE or bool(BOX.search(top)))
 def details(R):
-    """Camera and place of loose photos, read once and kept in the cache folder. Nothing is sent anywhere."""
+    """Date, camera and place of loose photos, read once and kept in the cache folder. Nothing is sent anywhere."""
     from PIL import Image
     try: import pillow_heif; pillow_heif.register_heif_opener()
     except ImportError: pass
@@ -44,12 +44,12 @@ def details(R):
         o = {"p": p}
         try:
             with Image.open(B + p) as im:
-                e = im.getexif(); o["wh"] = im.size; o["cam"] = str(e.get(272) or "")[:40]; g = e.get_ifd(0x8825)
+                e = im.getexif(); o["wh"] = im.size; o["cam"] = str(e.get(272) or "")[:40]; o["d"] = str(e.get_ifd(0x8769).get(36867) or e.get(306) or "")[:19]; g = e.get_ifd(0x8825)
                 if g.get(2) and g.get(4): dg = lambda t: float(t[0]) + float(t[1]) / 60 + float(t[2]) / 3600; o["g"] = [round(dg(g[2]) * (-1 if g.get(1) == "S" else 1), 4), round(dg(g[4]) * (-1 if g.get(3) == "W" else 1), 4)]
         except Exception as x: o["err"] = str(x)[:60]
         return o
     T = [r["current_path"] for r in R if r["type"] == "photo" and r["current_path"] not in M]
-    if T: print(f"Reading camera and place from {len(T):,} loose photos. You can stop and start again.", flush=True)
+    if T: print(f"Reading date, camera and place from {len(T):,} loose photos. You can stop and start again.", flush=True)
     with open(f, "a", encoding="utf-8") as o, ThreadPoolExecutor(3) as ex:
         for i, d in enumerate(ex.map(read, T), 1):
             o.write(json.dumps(d) + "\n"); M[d["p"]] = d
@@ -89,24 +89,32 @@ def group(R):
         if k[2] == "(loose)" or isbox(q[0]) and all(LOOSE.match(x) for x in q[1:]): loose += v
         else:
             for r in v: K[r["current_path"]] = k + ("album",)
-    M = details(loose) if loose else {}; day = {}; pair = {}
+    M = details(loose) if loose else {}; day = {}; pair = {}; burst = C.Counter()
+    def taken(p):
+        d = (M.get(p, {}).get("d") or "")[:10].replace(":", "-")
+        try: return D.date.fromisoformat(d).isoformat() if "1990" <= d <= D.date.today().isoformat() else ""
+        except ValueError: return ""
     for r in loose:
-        if r["date_inside_file"]: pair.setdefault(stem(r["current_path"]), r)
+        if taken(r["current_path"]): pair.setdefault(stem(r["current_path"]), taken(r["current_path"]))
+    copied = lambda r: r["best_date_from"] == "last modified" and not pair.get(stem(r["current_path"]))
+    for r in loose:   # nobody takes 60 photos in a minute: that date is when the files were copied
+        burst[(r["person"], r["last_modified"][:16])] += 1
+    wrong = {(w, m[:10]) for (w, m), n in burst.items() if n >= 60}
     G = C.defaultdict(list)
     for r in loose:
-        p = r["current_path"]; m = M.get(p, {}); a = pair.get(stem(p)); day[p] = ((a or r)["best_date"] or "")[:10]; box = p.split("/")[3] if p.count("/") > 3 else "(loose)"
+        p = r["current_path"]; m = M.get(p, {}); a = pair.get(stem(p)); day[p] = "" if copied(r) and (r["person"], r["best_date"][:10]) in wrong else a or r["best_date"][:10]; box = p.split("/")[3] if p.count("/") > 3 else "(loose)"
         small = r["type"] == "photo" and p.lower().endswith((".jpg", ".jpeg")) and m.get("wh") and not m.get("cam") and not m.get("g") and max(m["wh"]) <= 1600
         g = "whatsapp" if WA.search(p) else "screenshots" if SHOT.search(p) or p.lower().endswith(".png") and m.get("wh") and not m.get("cam") else "whatsapp?" if small and not a else ""
         k = (r["person"], r["year"], box)
-        if g: K[p] = k + (g,)
-        else: G[(r["person"], r["year"])].append((day[p], p, k))
+        if g or not day[p]: K[p] = k + (g or "undated",)
+        else: G[r["person"]].append((day[p], p, k))
     for v in G.values():   # runs of busy days are events, the rest is Everyday
         n = C.Counter(d for d, _, _ in v); run = {}; last = None
         for d in sorted(d for d in n if n[d] >= BUSY and d):
             run[d] = run[last] if last and (D.date.fromisoformat(d) - D.date.fromisoformat(last)).days == 1 else [d]
             if run[d][-1] != d: run[d].append(d)
             last = d
-        for d, p, k in v: K[p] = k + ((f"days {run[d][0]}..{run[d][-1]}") if d in run else "month " + (d[:7] or k[1]),)
+        for d, p, k in v: K[p] = k + ((f"days {run[d][0]}..{run[d][-1]}") if d in run else "month " + d[:7],)
     return K, M, day
 def plan():
     R = rows(); K, M, day = group(R); by = {r["current_path"]: r for r in R}; city = places(); V = C.defaultdict(list); home = C.defaultdict(C.Counter); out = []
@@ -114,10 +122,11 @@ def plan():
         V[k].append(p); g = M.get(p, {}).get("g")
         if g and k[3].startswith("month") and city(g): home[(k[0], day[p][:7])][city(g)] += 1; home[k[0]][city(g)] += 1   # home = where the quiet days are
     for k, v in sorted(V.items()):
-        d = sorted((day.get(p) or by[p]["best_date"])[:10] for p in v); w, y, f, g = k; note = ""
+        d = sorted((day[p] if p in day else by[p]["best_date"])[:10] for p in v); w, y, f, g = k; note = ""
         if g == "album": name = tidy(y, f, d)
         elif g.startswith("whatsapp"): name = "WhatsApp"; note = "a guess: small pictures without camera details" if g[-1] == "?" else ""
         elif g == "screenshots": name = "Screenshots"
+        elif g == "undated": name = "Undated"; note = "no real date: the files only show when they were copied"
         elif g.startswith("month"): name = g[6:] + " Everyday"
         else:
             c = C.Counter(city(M[p]["g"]) for p in v if M.get(p, {}).get("g")); c.pop("", None); top = c.most_common(1); usual = home[(w, g[5:12])].most_common(1) or home[w].most_common(1); a, b = g[5:].split("..")
@@ -133,7 +142,7 @@ def moves():
     A = {}
     for r in csv.DictReader(open(PLAN, **E)):
         n = re.sub(r"\s+", " ", (r["album"] or "").replace("/", "-").replace(":", "-")).strip(" .")
-        if n: A[(r["person"], r["year"], r["from_folder"], r["group"])] = f"Pictures/{r['person']}/{r['year']}/{n}"
+        if n: y = re.match(r"(?:month|days) (\d{4})", r["group"]); A[(r["person"], r["year"], r["from_folder"], r["group"])] = f"Pictures/{r['person']}/{y[1] if y else r['year']}/{n}"   # loose photos go to the year they were taken
     R = rows(); K, _, _ = group(R); lost = set(A) - set(K.values())
     if lost: sys.exit(f"{len(lost)} rows of the plan no longer match your photos, such as {sorted(lost)[0]}. Make a new plan.")
     to = {p: A[k] for p, k in K.items() if k in A and os.path.dirname(p) != A[k]}; S = C.defaultdict(list); used = C.defaultdict(set); L = []; spell = {}

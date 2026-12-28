@@ -169,6 +169,8 @@ Order: inside the photo → file name → last modified → ask.
 | Keep the owner's words, and move only the date to the front | `S23/2025 March Goa` → `2025-03 Goa` |
 | Add a month only if 70% of the photos are from it | `Canada`, spread over six months → `Canada` |
 | Busy days in a row are one event | 72 photos on 10 and 11 August → one album |
+| Use the date inside each photo, not the file's date | 1,900 photos copied on 18 December really came from a trip in September and other days |
+| 60 files saved in one minute means they were copied, so that date isn't used | 65 clips with the same copy time → `Undated/` |
 | Name an event after its place only when it's away from home | Home is where the quiet days of that month were taken |
 | WhatsApp pictures in a named album stay there | `Party/IMG-20210506-WA0002.jpg` → `2021-05 Party/` |
 | Running it again changes nothing | `2021-07 Beach day` is left alone |
