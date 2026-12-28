@@ -159,6 +159,22 @@ Order: inside the photo → file name → last modified → ask.
 | 90% from one year: keep it together | `Lake weekend/`, 97 of 100 from 2026 → **all in 2026** |
 | One event is never split | `First birthday/`, 9 of its photos dated a year early → **all together** |
 
+### From backup folders to albums
+
+`organize.py` applies these rules. See the [user guide](../docs/USER-GUIDE.md#turn-backup-folders-into-albums) for the steps.
+
+| Rule | Example |
+|---|---|
+| Exactly three levels: person, year, album | `2015/OldPhone backup/UK/Oxford` → `2015/2015-07 UK - Oxford` |
+| Keep the owner's words, and move only the date to the front | `S23/2025 March Goa` → `2025-03 Goa` |
+| Add a month only if 70% of the photos are from it | `Canada`, spread over six months → `Canada` |
+| Busy days in a row are one event | 72 photos on 10 and 11 August → one album |
+| Use the date inside each photo, not the file's date | 1,900 photos copied on 18 December really came from a trip in September and other days |
+| 60 files saved in one minute means they were copied, so that date isn't used | 65 clips with the same copy time → `Undated/` |
+| Name an event after its place only when it's away from home | Home is where the quiet days of that month were taken |
+| WhatsApp pictures in a named album stay there | `Party/IMG-20210506-WA0002.jpg` → `2021-05 Party/` |
+| Running it again changes nothing | `2021-07 Beach day` is left alone |
+
 ## 6. Whose is it?
 
 | Rule | Example |
@@ -375,6 +391,8 @@ Nothing is sent to an online service. The Vision steps need macOS.
 
 These are installed by `install.sh`, not included here. Check the pillow-heif terms before shipping them inside a packaged app.
 
+The optional city list used by `organize.py` comes from [GeoNames](https://www.geonames.org) (CC BY 4.0). You download it yourself.
+
 ### Design
 
 The month timeline and "On this day" follow familiar photo apps such as Apple Photos and Google Photos. Side-by-side compare with linked zoom
@@ -391,7 +409,7 @@ Early version, tested on one large library and a small made-up one. Keep a secon
 | Ready to use | Still to build |
 |---|---|
 | Browse, search, rate-sort, compare and mark photos (`library.py`) | Moving marked photos to the review folder for you |
-| Build the index (`make_index.py`), follow your own moves (`follow_moves.py`) | Removing exact duplicates and sorting phone backups into person and year folders |
+| Build the index (`make_index.py`), follow your own moves (`follow_moves.py`), turn backup folders into albums (`organize.py`) | Removing exact duplicates and putting backups into person and year folders |
 | Stars, neighbour duplicates and review lists (`rate.py`), and a sample library (`demo.py`) | Adding the foggy face, WhatsApp and video checks in `vision/` to `rate.py` |
 | Review blurry photos (`blur_review.py`) | A second look at weak photos, and web playback for old videos |
 | Upload to your own S3 bucket (`upload.sh`) | Checking the upload file by file |

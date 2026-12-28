@@ -41,10 +41,11 @@ On my own drive, this cleaned out **15,765 photos and videos (42 GB)**, about 15
 | Blurred, dark and weak photos | **Ready:** star ratings and review lists |
 | Papers, screens and receipts | **Ready:** listed for review |
 | Storing the clean copy | **Ready:** upload to your own Amazon S3 |
-| Sorting old backups into person and year folders | **By hand for now.** I used my own scripts, which aren't ready to share yet |
+| Taking photos out of phone-backup folders and into albums | **Ready:** suggests albums, you edit the names, and it can be undone |
+| Putting old backups into person and year folders | **By hand for now** |
 | Exact duplicates, WhatsApp images and videos under 5 seconds | **Coming next,** for the same reason |
 
-The tool never deletes your photos. It only marks the ones you choose.
+The tool never deletes your photos. It marks the ones you choose, and moves files into albums only when you ask it to.
 
 ### Why Amazon S3, not iCloud?
 
