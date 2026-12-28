@@ -122,12 +122,20 @@ Folders such as `iPhone backup` or `DCIM/Camera` say nothing about what's inside
 
 ```bash
 venv/bin/python organize.py            # makes organize-plan.csv. Moves nothing
+venv/bin/python review_albums.py       # opens the plan in Chrome, with pictures
+venv/bin/python review_albums.py --apply   # uses the names you saved there
 venv/bin/python organize.py --check    # shows what would move
 venv/bin/python organize.py --go       # moves the files, checks them and updates your library
 venv/bin/python organize.py --undo     # puts the last move back
 ```
 
-1. **Open `organize-plan.csv`** in Numbers or Excel. Change any name in the `album` column, or clear it to leave that folder alone. Look for notes that say "give it a name".
+1. **Check the names in Chrome** with `review_albums.py`. You can:
+   - type over a name to change it
+   - go through **Names to check** first: these are busy days that may be an event
+   - use **Suggested to combine**, or click the pictures of several albums and then **Combine**
+   - jump to a year on the left, or search
+
+   Your changes are kept if you close the page. When you're done, click **Save my changes**, then run `review_albums.py --apply`. If you prefer a spreadsheet, edit the `album` column in `organize-plan.csv` instead. Clear a name there to leave that folder alone.
 2. **Check whose phone each backup is** before you move anything. It's easy to mix them up.
 3. **Run it with `--go`.** Nothing is deleted or overwritten. Live Photos and edits stay with their photo, and a photo whose name is already taken gets `_2`.
 
@@ -140,7 +148,7 @@ Settings you can add to `library.config.json`:
 | `"busy_day": 30` | How many photos in a day make it look like an event |
 | `"cities": "cities15000.txt"` | Names trips after places. Download `cities15000.zip` from [GeoNames](https://download.geonames.org/export/dump/) (free, CC BY 4.0) and unzip it into `app`. Your photos' locations never leave your Mac |
 
-**Already uploaded to S3?** Uploading again after a move stores a second copy under the new names. Organize first, then upload.
+**Already uploaded to S3?** Organize first, then upload, if you can. S3 can't rename files, so new album names mean uploading everything again. As a rough guide, for 88,000 files (490 GB) in Deep Archive that's about $4.40 in upload fees, plus about $2.90 because Amazon charges at least 180 days for the old copies.
 
 ## 6. Review and clean up
 
@@ -213,7 +221,15 @@ Prices change, so check [Amazon's S3 prices](https://aws.amazon.com/s3/pricing/)
 
 Keep the Mac awake, plugged in and connected to the drive. If it stops, sign in again if asked and run it again: finished files are skipped. It never deletes anything from your drive or from S3.
 
-**Before you delete photos anywhere else,** check in the S3 console that they're all there. The tool doesn't check this for you yet.
+**Check that everything arrived**
+
+```bash
+python3 s3_check.py
+```
+
+It compares every file on your drive with S3 by name and size, and changes nothing. It also lists files that are only in S3 in `s3-old-copies.txt`, such as copies from before you organized your albums.
+
+**Before you delete photos anywhere else,** wait until it says every file is there. Look through `s3-old-copies.txt` before deleting any of those, because S3 may have the only copy. If versioning is on, deleted files are still stored, and charged for, until you delete their old versions too.
 
 ## When you add or move photos
 

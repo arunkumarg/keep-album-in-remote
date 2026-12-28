@@ -5,6 +5,7 @@
 1. **Clean:** find duplicates, blurry shots and junk.
 2. **Keep:** choose the best memories, sorted by person and year.
 3. **Remote:** store a private copy in your own AWS account, or have the author host it.
+4. **Organize:** automatically sort phone-backup folders into albums with fitting names. You see the plan first and can change any name.
 
 ![The photo library: a menu on the left, photos by month, stars and Don't want buttons](docs/screenshots/library.jpg)
 
@@ -30,7 +31,7 @@ Inside them, it was a mess, and cleaning it up by hand was a nightmare:
 
 So I worked out a way to **group everything by person, year and album**, keeping the original album names, then **list what needs cleaning up** so I could decide before anything was removed. Only the clean version is stored, on a local drive or somewhere remote.
 
-On my own drive, this cleaned out **15,765 photos and videos (42 GB)**, about 15% of the collection.
+On my own drive, this cleaned out **15,765 photos and videos (42 GB)**, about 15% of the collection. The other 88,000 went from phone-backup folders into **965 albums**, all in person, year and album folders.
 
 ### What it does for you today
 
@@ -40,8 +41,8 @@ On my own drive, this cleaned out **15,765 photos and videos (42 GB)**, about 15
 | Nearly identical shots | **Ready:** listed side by side, with the best one suggested |
 | Blurred, dark and weak photos | **Ready:** star ratings and review lists |
 | Papers, screens and receipts | **Ready:** listed for review |
-| Storing the clean copy | **Ready:** upload to your own Amazon S3 |
-| Taking photos out of phone-backup folders and into albums | **Ready:** suggests albums, you edit the names, and it can be undone |
+| Storing the clean copy | **Ready:** upload to your own Amazon S3, then check that every file arrived |
+| Taking photos out of phone-backup folders and into albums | **Ready:** suggests albums and names, shows them with pictures so you can rename or combine them, and can be undone |
 | Putting old backups into person and year folders | **By hand for now** |
 | Exact duplicates, WhatsApp images and videos under 5 seconds | **Coming next,** for the same reason |
 
