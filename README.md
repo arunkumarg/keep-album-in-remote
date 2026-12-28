@@ -63,6 +63,7 @@ They aren't the same thing. iCloud keeps photos on all your devices, ready to op
 
 | | |
 |---|---|
+| **Organize** phone backups into albums: check the names, or combine a few<br>![Planned albums as small cards, with two selected to combine](docs/screenshots/organize.jpg) | **Breadcrumb**: always see where you are, and go back a step<br>![An album page showing Albums, Family, 2025, Greek islands](docs/screenshots/album.jpg) |
 | **Albums** by person and year<br>![Albums page with cover photos](docs/screenshots/albums.jpg) | **Neighbour duplicates**: near-identical shots, best one suggested<br>![Groups of similar photos marked Keep or Drop](docs/screenshots/duplicates.jpg) |
 | **Compare** side by side before you choose<br>![A sharp photo beside a blurred copy](docs/screenshots/compare.jpg) | **Full-screen view** with stars, Favourite and Don't want<br>![One photo open full screen](docs/screenshots/photo.jpg) |
 | **Summary** of what was cleaned out<br>![Table of removed files by reason](docs/screenshots/summary.jpg) | **Activity**: progress of background jobs<br>![Progress bars for the S3 backup and photo checks](docs/screenshots/activity.jpg) |
