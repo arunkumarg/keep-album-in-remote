@@ -12,7 +12,7 @@ nothing is deleted or overwritten. Live Photos and edits stay with their photo. 
   "backup_folders": ["Old laptop"]   more folders to treat as backups (common phone names are known already)
   "long_albums":    ["Sam", "Food"]  albums that run for years, so they get no month in front
   "cities": "cities15000.txt"        optional city list from download.geonames.org, to name trips from the photos' GPS"""
-import collections as C, csv, datetime as D, json, math, os, re, subprocess, sys, time
+import errno, collections as C, csv, datetime as D, json, math, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); X = os.path.expanduser; cfg = json.load(open(H + "/library.config.json")); B = X(cfg["root"]).rstrip("/") + "/"
 IDX = H + "/" + cfg.get("index", "master-index.csv"); PLAN = H + "/organize-plan.csv"; LOG = H + "/organize-log.csv"; MAP = H + "/organize-moves.json"; E = dict(newline="", encoding="utf-8-sig", errors="surrogateescape")
@@ -161,16 +161,31 @@ def moves():
     L = [x for x in L if x[0] != x[1]]
     assert len({b.lower() for _, b in L}) == len(L) == len({a for a, _ in L}), "two files would get the same name"
     return L
+def put(a, b):
+    """Give the file its new name first, and drop the old name only after that worked. A plain rename once lost a photo on a Windows-format drive."""
+    try: os.link(a, b)
+    except FileExistsError: raise
+    except OSError as e:
+        if e.errno not in (errno.ENOTSUP, errno.EPERM, errno.ENOSYS, errno.EOPNOTSUPP): raise
+        if os.path.exists(b): raise FileExistsError(b)
+        os.rename(a, b); return   # drives such as exFAT can't hold two names for one file
+    if os.path.getsize(b) != os.path.getsize(a): sys.exit(f"Stopped: {b} doesn't match {a}. Both are kept.")
+    os.unlink(a)
 def run(L, undo=False):
     miss = [a for a, _ in L if not os.path.exists(B + a)]; full = [b for a, b in L if os.path.exists(B + b) and a.lower() != b.lower()]
     if miss or full: sys.exit(f"Stopped, nothing moved. Missing: {len(miss)} {miss[:2]}  Already there: {len(full)} {full[:2]}")
     size = {b: os.path.getsize(B + a) for a, b in L}; json.dump(dict(L), open(MAP, "w")); t = time.time()
     if not undo and os.path.exists(LOG): os.replace(LOG, LOG + time.strftime(".%Y%m%d-%H%M%S"))
     with open(LOG if not undo else LOG + ".undo", "w", newline="", encoding="utf-8", errors="surrogateescape") as f:
-        w = csv.writer(f)
+        w = csv.writer(f); skip = []
         for i, (a, b) in enumerate(L, 1):
-            os.makedirs(os.path.dirname(B + b), exist_ok=True); w.writerow((a, b)); f.flush(); os.rename(B + a, B + b)
+            os.makedirs(os.path.dirname(B + b), exist_ok=True)
+            try: put(B + a, B + b); w.writerow((a, b)); f.flush()
+            except OSError as e:
+                skip.append((a, b)); print(f"  Couldn't move {a}: {e.strerror}")
+                if not os.path.exists(B + a) or len(skip) > 25: print("  Stopping here. Check the drive."); skip += L[i:]; break
             if i % 1000 == 0: print(f"  {i:,} of {len(L):,}", flush=True)
+    gone = {b for _, b in skip}; size = {b: n for b, n in size.items() if b not in gone}; json.dump({a: b for a, b in L if b not in gone}, open(MAP, "w"))
     bad = [b for b in size if not os.path.exists(B + b) or os.path.getsize(B + b) != size[b]]
     for d in sorted({os.path.dirname(a) for a, _ in L}, key=len, reverse=True):   # old folders go only when they're empty
         while d.count("/") > 2:
@@ -178,7 +193,7 @@ def run(L, undo=False):
             if left: break
             if os.path.exists(B + d + "/.DS_Store"): os.remove(B + d + "/.DS_Store")
             os.rmdir(B + d); d = os.path.dirname(d)
-    print(f"Moved {len(L):,} files in {time.time() - t:.0f}s. Problems: {len(bad)} {bad[:3]}")
+    print(f"Moved {len(size):,} files in {time.time() - t:.0f}s. Not moved: {len(skip)}. Problems: {len(bad)} {bad[:3]}")
     if bad: sys.exit("Please check those files before going on.")
     sys.exit(subprocess.run([sys.executable, H + "/follow_moves.py", "--map", MAP, "--go"]).returncode)
 if __name__ == "__main__":
