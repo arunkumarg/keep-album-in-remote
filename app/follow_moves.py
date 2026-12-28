@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """KeepAlbumInRemote. After you move or delete files yourself, bring the index, stars, groups and previews up to date.
-Only reads the photos.   python3 follow_moves.py   (add --go to save the changes)"""
+Only reads the photos.   python3 follow_moves.py   (add --go to save the changes, --map moves.json to give exact old and new paths)"""
 import collections as C, csv, json, os, shutil, sys, time
 H = os.path.dirname(os.path.abspath(__file__)); X = os.path.expanduser; cfg = json.load(open(H + "/library.config.json")); B = X(cfg["root"]).rstrip("/") + "/"
 E = dict(newline="", encoding="utf-8-sig", errors="surrogateescape"); GO = "--go" in sys.argv; idx = H + "/" + cfg.get("index", "master-index.csv")
@@ -16,8 +16,9 @@ when = lambda r: int(time.mktime(time.strptime(r["last_modified"], "%Y-%m-%d %H:
 key = lambda p, s: (os.path.basename(p), s); new = C.defaultdict(list); gone = [p for p in by if p not in now]; old = C.Counter(key(p, int(by[p]["size_bytes"])) for p in gone)
 for p in now:
     if p not in by: new[key(p, now[p][0])].append(p)
-M = {}; unsure = []
+M = {}; unsure = []; known = json.load(open(sys.argv[sys.argv.index("--map") + 1])) if "--map" in sys.argv else {}   # exact old -> new paths, if you have them
 for p in gone:
+    if known.get(p) in now: M[p] = known[p]; continue
     k = key(p, int(by[p]["size_bytes"])); q = new.get(k, [])
     if len(q) == 1 and old[k] == 1 and abs(now[q[0]][1] - when(by[p])) < 3: M[p] = q[0]
     elif q: unsure.append((p, q))
@@ -25,7 +26,7 @@ lost = [p for p in gone if p not in M and p not in {u[0] for u in unsure}]; extr
 print(f"moved {len(M)}, removed {len(lost)}, new files not in the index {len(extra)}, unsure {len(unsure)}"); print(*[f"  removed: {p}" for p in lost[:20]] + [f"  new: {p}" for p in extra[:20]] + [f"  unsure: {u}" for u in unsure[:10]], sep="\n")
 if not GO: sys.exit("Nothing saved. Add --go to save.")
 if unsure: sys.exit("Stopped: some moves are unclear.")
-bk = X(cfg["cache"]) + "/before-moves-" + time.strftime("%Y%m%d-%H%M%S"); os.makedirs(bk)
+bk = X(cfg["cache"]) + "/before-moves-" + time.strftime("%Y%m%d-%H%M%S") + f"-{time.time_ns() % 1000000}"; os.makedirs(bk)
 def put(f, o): json.dump(o, open(f + ".tmp", "w")); os.replace(f + ".tmp", f)
 def table(f, R): w = csv.DictWriter(o := open(f + ".tmp", "w", **E), list(R[0])); w.writeheader(); w.writerows(R); o.close(); os.replace(f + ".tmp", f)
 m = lambda p: M.get(p, p); L = set(lost); album = {(r["person"], r["year"], r["folder"]): r["album"] for r in R if r["current_path"] not in M}

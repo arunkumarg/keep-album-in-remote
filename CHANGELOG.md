@@ -10,3 +10,4 @@ The version changes only when a release is published. `0.x` means early: things 
 - Sample library to try it safely
 - Upload to your own Amazon S3 storage
 - User guide
+- Turn phone-backup folders into albums (`organize.py`), with a plan to edit first, checks and undo

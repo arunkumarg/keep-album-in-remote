@@ -69,7 +69,7 @@ MyDrive/
 
 - The person and year folders are needed. Files outside them are skipped and counted.
 - Use any names you like for people. `Family` works well for shared events.
-- **You arrange these folders yourself in Finder.** The tool doesn't sort phone backups for you yet.
+- **Put each backup in a person and year folder yourself, in Finder.** After that, the tool can [turn the backup into albums](#turn-backup-folders-into-albums).
 
 **Getting photos off your phone**
 
@@ -79,7 +79,7 @@ MyDrive/
 | Apple Photos app | Select the photos, then **File → Export → Export Unmodified Originals** |
 | Android | Connect it by USB, then copy the `DCIM` folder with a file transfer app or `adb pull /sdcard/DCIM` |
 
-**Windows drives (NTFS):** a Mac can read them, but needs extra software to write to them. Reading is enough to browse, rate and upload.
+**Windows drives (NTFS):** a Mac can read them, but needs extra software to write to them. Reading is enough to browse, rate and upload, but not to organize albums.
 
 ## 4. Tell the tool where to look
 
@@ -108,6 +108,39 @@ venv/bin/python library.py        # opens your library in Chrome
 `rate.py` can take hours on a large library or a slow drive. If you stop it, run it again and it carries on. You can open the library without it, but there won't be any stars or suggestions.
 
 Leave the Terminal window open while you use the library. Next time, just double-click **Photo Library.command**.
+
+### Turn backup folders into albums
+
+Folders such as `iPhone backup` or `DCIM/Camera` say nothing about what's inside. `organize.py` moves everything into `Pictures/person/year/album`, one level deep:
+
+| Before | After |
+|---|---|
+| `Asha/2025/S23/2025 March Goa` | `Asha/2025/2025-03 Goa` |
+| `Ravi/2015/OldPhone backup/UK/Oxford` | `Ravi/2015/2015-07 UK - Oxford` |
+| `Asha/2021/iPhone backup/Camera` | A new album for each trip it finds, and `2021-08 Everyday` for the rest |
+| WhatsApp pictures and screenshots in a backup | `2021/WhatsApp` and `2021/Screenshots`. Those already in a named album stay there |
+
+```bash
+venv/bin/python organize.py            # makes organize-plan.csv. Moves nothing
+venv/bin/python organize.py --check    # shows what would move
+venv/bin/python organize.py --go       # moves the files, checks them and updates your library
+venv/bin/python organize.py --undo     # puts the last move back
+```
+
+1. **Open `organize-plan.csv`** in Numbers or Excel. Change any name in the `album` column, or clear it to leave that folder alone. Look for notes that say "give it a name".
+2. **Check whose phone each backup is** before you move anything. It's easy to mix them up.
+3. **Run it with `--go`.** Nothing is deleted or overwritten. Live Photos and edits stay with their photo, and a photo whose name is already taken gets `_2`.
+
+Settings you can add to `library.config.json`:
+
+| Setting | What it does |
+|---|---|
+| `"backup_folders": ["Old laptop"]` | More folders to treat as backups. Common phone names are known already |
+| `"long_albums": ["Asha", "Food"]` | Albums that run for years, so they don't get a month in front |
+| `"busy_day": 30` | How many photos in a day make it look like an event |
+| `"cities": "cities15000.txt"` | Names trips after places. Download `cities15000.zip` from [GeoNames](https://download.geonames.org/export/dump/) (free, CC BY 4.0) and unzip it into `app`. Your photos' locations never leave your Mac |
+
+**Already uploaded to S3?** Uploading again after a move stores a second copy under the new names. Organize first, then upload.
 
 ## 6. Review and clean up
 
